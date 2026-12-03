@@ -31,6 +31,7 @@ import app.pwhs.blockads.worker.RootProxyResumeWorker
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.koin.java.KoinJavaComponent.getKoin
 import timber.log.Timber
@@ -101,6 +102,11 @@ class RootProxyService : Service() {
     }
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // A stop must cancel an in-flight start or restart, or that job finishes later and
+    // leaves the proxy RUNNING (or starts it again) after the user stopped it.
+    private var startJob: Job? = null
+    private var restartJob: Job? = null
     private var watchdogJob: Job? = null
     private var notificationUpdateJob: Job? = null
     private var retryManager = VpnRetryManager(maxRetries = 10, maxDelayMs = 60000L)
@@ -200,7 +206,7 @@ class RootProxyService : Service() {
 
         retryManager = RootProxyStartup.retryManagerFor(startedFromBoot)
 
-        serviceScope.launch {
+        startJob = serviceScope.launch {
             try {
                 // 1. Load filters (same as VPN mode)
                 filterRepo.loadWhitelist()
@@ -271,6 +277,8 @@ class RootProxyService : Service() {
                 // because iptables REDIRECT breaks getConnectionOwnerUid
                 // and short-lived DNS sockets close before any on-demand
                 // /proc/net read could see them.
+                // A stop that arrived while the rules were going in cancelled this job.
+                ensureActive()
                 appNameResolver.startSnapshotter(serviceScope)
 
                 _state.value = VpnState.RUNNING
@@ -287,6 +295,9 @@ class RootProxyService : Service() {
                 // 4. Start watchdog
                 startWatchdog()
             } catch (e: CancellationException) {
+                // Rules or the engine may have come up after the stop tore them down.
+                IptablesManager.teardownRules()
+                goTunnelAdapter.stop()
                 throw e
             } catch (e: Exception) {
                 Timber.e(e, "Failed to start Root Proxy mode")
@@ -305,6 +316,8 @@ class RootProxyService : Service() {
     private fun stopProxy(showPausedNotification: Boolean = false) {
         Timber.d("Stopping Root Proxy mode")
         _state.value = VpnState.STOPPING
+        startJob?.cancel()
+        restartJob?.cancel()
         watchdogJob?.cancel()
         stopNotificationUpdates()
         appNameResolver.stopSnapshotter()
@@ -362,7 +375,7 @@ class RootProxyService : Service() {
         stopNotificationUpdates()
         appNameResolver.stopSnapshotter()
 
-        serviceScope.launch(Dispatchers.IO) {
+        restartJob = serviceScope.launch(Dispatchers.IO) {
             // Stop Go engine
             goTunnelAdapter.stop()
 
@@ -420,7 +433,12 @@ class RootProxyService : Service() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         Timber.d("RootProxyService onTaskRemoved — teardown iptables")
-        IptablesManager.teardownRules()
+        // Removing the rules ends protection, so stop for real instead of reporting RUNNING.
+        if (_state.value != VpnState.STOPPED) {
+            stopProxy()
+        } else {
+            IptablesManager.teardownRules()
+        }
         super.onTaskRemoved(rootIntent)
     }
 

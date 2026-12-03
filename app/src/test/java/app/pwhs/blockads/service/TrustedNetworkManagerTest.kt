@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -107,7 +106,6 @@ class TrustedNetworkManagerTest {
         awaitTrue(message = "start") { startedActions().contains(AdBlockVpnService.ACTION_START) }
     }
 
-    @Ignore("Suspected: a manual start on a trusted network is re-paused on the next evaluation; the 'clear stale flag' branch is unreachable there")
     @Test
     fun `a manual start on a trusted network is not paused again`() {
         pausedByUs = true

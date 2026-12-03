@@ -64,6 +64,7 @@
     <string name="wireguard_more_options">Қосымша опциялар</string>
     <string name="wireguard_no_peer">(түйін жоқ)</string>
     <string name="wireguard_issue_no_allowed_ips">Ешбір пирде Allowed IPs жоқ, сондықтан ештеңе туннель арқылы өтпейді</string>
+    <string name="wireguard_issue_unreadable_config">WireGuard конфигурациясы сақталмаған немесе оқылмайды. Конфигурацияны қайта импорттаңыз</string>
     <string name="wireguard_issue_malformed_allowed_ips">Жарамсыз Allowed IPs: %1$s</string>
     <string name="wireguard_issue_fix_first">Алдымен \'%1$s\' түзетіңіз: %2$s</string>
     <string name="wireguard_config_invalid_title">WireGuard профилін түзету қажет</string>

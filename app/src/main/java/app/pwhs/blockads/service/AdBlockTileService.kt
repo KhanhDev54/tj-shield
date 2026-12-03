@@ -30,13 +30,13 @@ class AdBlockTileService : TileService() {
         // Don't allow toggling while VPN is still tearing down
         if (AdBlockVpnService.isStopping) return
 
-        val isRootProxyRunning = RootProxyService.isRunning
-        val isVpnRunning = AdBlockVpnService.isRunning
+        val vpnState = AdBlockVpnService.state.value
+        val rootState = RootProxyService.state.value
 
-        if (isRootProxyRunning) {
-            RootProxyService.stop(this)
-        } else if (isVpnRunning) {
-            AdBlockVpnService.stop(this)
+        // A tap while starting cancels the start, like a tap while running stops it;
+        // sending another START there did nothing the user could see.
+        if (ServiceController.isActive(vpnState) || ServiceController.isActive(rootState)) {
+            ServiceController.requestStop(this, vpnState, rootState)
         } else {
             val routingMode = runBlocking { appPrefs.getRoutingModeSnapshot() }
             if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {

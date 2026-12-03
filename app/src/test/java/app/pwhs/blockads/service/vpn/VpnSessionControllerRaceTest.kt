@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /** Overlapping lifecycle calls: stop racing start, superseded shutdowns, revoke and destroy. */
@@ -80,7 +79,6 @@ class VpnSessionControllerRaceTest {
         assertEquals(listOf(true, false, true), f.vpnEnabledWrites)
     }
 
-    @Ignore("known bug: a superseded stop still runs engine.stop() after the new session started its tunnel")
     @Test
     fun `a superseded stop does not stop the new session's engine`() = session { f ->
         startRunning(f)

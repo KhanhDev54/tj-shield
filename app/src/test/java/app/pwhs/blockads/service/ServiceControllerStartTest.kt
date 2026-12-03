@@ -18,7 +18,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -79,7 +78,6 @@ class ServiceControllerStartTest {
         assertFalse(AdBlockVpnService.privateDnsStrict.value)
     }
 
-    @Ignore("a background startService throws IllegalStateException inside a bare IO scope with no handler")
     @Test
     fun `a refused background start is handled instead of crashing the thread`() {
         routing(AppPreferences.ROUTING_MODE_DIRECT)

@@ -46,6 +46,11 @@ class TrustedNetworkManager(
     private val lock = Mutex()
     private var registered = false
 
+    // The trusted SSID the user turned protection back on for; not paused again until they leave it.
+    @Volatile private var manualOverrideSsid: String? = null
+    // When this process last asked for a pause; the service still reads RUNNING for a moment after.
+    @Volatile private var lastPauseRequestAt = 0L
+
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = evaluate()
         override fun onLost(network: Network) = evaluate()
@@ -107,10 +112,24 @@ class TrustedNetworkManager(
                     val pausedByUs = appPrefs.getPausedByTrustedSnapshot()
                     Timber.d("TrustedNet evaluate: ssid=$ssid bssid=$bssid trusted=$trusted onTrusted=$onTrusted running=$running pausedByUs=$pausedByUs")
 
+                    if (!onTrusted) manualOverrideSsid = null
+                    val pauseInFlight = lastPauseRequestAt != 0L &&
+                        android.os.SystemClock.elapsedRealtime() - lastPauseRequestAt < PAUSE_SETTLE_MS
+
                     when {
+                        // We paused here and protection is on again: the user started it by hand.
+                        // Respect that until they leave this network instead of pausing again.
+                        onTrusted && running && pausedByUs && !pauseInFlight -> {
+                            Timber.d("Manual start on trusted network '$ssid' — not pausing again")
+                            manualOverrideSsid = ssid
+                            appPrefs.setPausedByTrusted(false)
+                            cancelPausedNotification()
+                        }
+                        onTrusted && running && (pausedByUs || ssid == manualOverrideSsid) -> Unit
                         // Entered a trusted network while protected → pause.
                         onTrusted && running -> {
                             Timber.d("Trusted network '$ssid' — pausing BlockAds")
+                            lastPauseRequestAt = android.os.SystemClock.elapsedRealtime()
                             appPrefs.setPausedByTrusted(true, ssid.orEmpty())
                             ServiceController.requestStop(context)
                             showPausedNotification(ssid.orEmpty())
@@ -195,6 +214,7 @@ class TrustedNetworkManager(
     companion object {
         private const val CHANNEL_ID = "blockads_trusted_channel"
         private const val NOTIFICATION_ID = 30
+        private const val PAUSE_SETTLE_MS = 10_000L
         private const val INVALID_BSSID = "02:00:00:00:00:00"
         private val BSSID_REGEX = Regex("^[0-9a-fA-F]{2}(:[0-9a-fA-F]{2}){5}$")
 

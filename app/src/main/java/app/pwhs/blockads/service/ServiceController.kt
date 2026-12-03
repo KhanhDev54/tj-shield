@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import timber.log.Timber
 
 /**
  * Unified service controller that dispatches restart/stop requests
@@ -40,10 +41,19 @@ object ServiceController {
             val appPrefs = AppPreferences(context)
             val routingMode = appPrefs.routingMode.first()
 
-            if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {
-                RootProxyService.start(context)
-            } else {
-                AdBlockVpnService.start(context)
+            // Android refuses a service start while the app is in the background
+            // (IllegalStateException, or ForegroundServiceStartNotAllowedException on 31+).
+            // Uncaught here it would crash the whole process from a worker thread.
+            try {
+                if (routingMode == AppPreferences.ROUTING_MODE_ROOT) {
+                    RootProxyService.start(context)
+                } else {
+                    AdBlockVpnService.start(context)
+                }
+            } catch (e: IllegalStateException) {
+                Timber.w(e, "Service start refused")
+            } catch (e: SecurityException) {
+                Timber.w(e, "Service start refused")
             }
         }
     }
@@ -55,11 +65,17 @@ object ServiceController {
         requestStop(context, AdBlockVpnService.state.value, RootProxyService.state.value)
 
     internal fun requestStop(context: Context, vpnState: VpnState, rootState: VpnState) {
-        if (rootState == VpnState.RUNNING) {
+        // A stop sent while the service is still starting (or restarting) must reach it,
+        // otherwise the start finishes and protection comes on after the user turned it off.
+        if (isActive(rootState)) {
             RootProxyService.stop(context)
         }
-        if (vpnState == VpnState.RUNNING) {
+        if (isActive(vpnState)) {
             AdBlockVpnService.stop(context)
         }
     }
+
+    /** Starting, running or restarting: a state a stop request has to reach. */
+    internal fun isActive(state: VpnState): Boolean =
+        state == VpnState.STARTING || state == VpnState.RUNNING || state == VpnState.RESTARTING
 }

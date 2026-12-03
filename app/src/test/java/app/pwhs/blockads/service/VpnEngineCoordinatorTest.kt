@@ -223,7 +223,6 @@ class VpnEngineCoordinatorTest {
         }
     }
 
-    @Ignore("every VPN restart adds another domainCountFlow collector, so one change reloads the tries N times")
     @Test
     fun `restarting the watcher does not stack collectors`() = runTest {
         coordinator.startFilterUpdateWatcher(backgroundScope, adapter)

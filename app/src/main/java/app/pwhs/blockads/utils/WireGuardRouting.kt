@@ -34,6 +34,8 @@ val WireGuardProfile.configIssue: WgConfigIssue? get() = wgRoutingFromPeers(conf
 sealed interface WgConfigIssue {
     data object NoAllowedIps : WgConfigIssue
     data class MalformedAllowedIps(val entries: List<String>) : WgConfigIssue
+    /** WireGuard mode is on but no config is saved, or the saved one can't be parsed. */
+    data object UnreadableConfig : WgConfigIssue
 }
 
 /** TUN routes from the union of the peers' AllowedIPs, as wg-quick does; deduplicated, order preserved. */

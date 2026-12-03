@@ -81,15 +81,21 @@ class VpnTunnelBuilder(
             val wgConfig: WireGuardConfig? =
                 if (isWg) {
                     val json = runBlocking { appPrefs.getWgConfigJsonSnapshot() }
-                    json?.let {
+                    val parsed = json?.let {
                         try {
-                            val parsed = WireGuardConfig.fromJson(it)
-                            resolveWireGuardEndpoints(parsed)
+                            WireGuardConfig.fromJson(it)
                         } catch (e: Exception) {
-                            Timber.e(e, "Failed to parse WireGuard config, falling back to direct")
+                            Timber.e(e, "Failed to parse WireGuard config")
                             null
                         }
                     }
+                    // Fail closed: falling back to a direct tunnel would send traffic the user
+                    // expects to go through WireGuard straight out of the device.
+                    if (parsed == null) {
+                        Timber.e("WireGuard: refusing to connect, no usable config")
+                        return TunnelResult.InvalidWireGuardConfig(WgConfigIssue.UnreadableConfig)
+                    }
+                    resolveWireGuardEndpoints(parsed)
                 } else null
 
             val builder = if (wgConfig != null) {

@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">Altre opzioni</string>
     <string name="wireguard_no_peer">(nessun peer)</string>
     <string name="wireguard_issue_no_allowed_ips">Nessun peer ha Allowed IPs, quindi nulla passerebbe nel tunnel</string>
+    <string name="wireguard_issue_unreadable_config">Nessuna configurazione WireGuard salvata o non leggibile. Importa di nuovo la configurazione</string>
     <string name="wireguard_issue_malformed_allowed_ips">Allowed IPs non validi: %1$s</string>
     <string name="wireguard_issue_fix_first">Correggi prima \'%1$s\': %2$s</string>
     <string name="wireguard_config_invalid_title">Il profilo WireGuard va corretto</string>

@@ -75,6 +75,7 @@
     <string name="wireguard_more_options">Tùy chọn khác</string>
     <string name="wireguard_no_peer">(không có peer)</string>
     <string name="wireguard_issue_no_allowed_ips">Không peer nào có Allowed IPs nên sẽ không có gì đi qua đường hầm</string>
+    <string name="wireguard_issue_unreadable_config">Chưa lưu cấu hình WireGuard hoặc không đọc được. Hãy nhập lại cấu hình</string>
     <string name="wireguard_issue_malformed_allowed_ips">Allowed IPs không hợp lệ: %1$s</string>
     <string name="wireguard_issue_fix_first">Hãy sửa \'%1$s\' trước: %2$s</string>
     <string name="wireguard_config_invalid_title">Hồ sơ WireGuard cần được sửa</string>
