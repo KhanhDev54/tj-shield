@@ -13,7 +13,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,8 +27,9 @@ class BrowserAdBlockerTest {
     @After
     fun restoreDefaults() = resetBrowserAdBlocker()
 
-    private fun request(url: String?): WebResourceRequest = mockk {
+    private fun request(url: String?, mainFrame: Boolean = false): WebResourceRequest = mockk {
         every { this@mockk.url } returns url?.let(Uri::parse)
+        every { isForMainFrame } returns mainFrame
     }
 
     private fun blocks(url: String) = BrowserAdBlocker.shouldBlock(request(url))
@@ -72,16 +72,25 @@ class BrowserAdBlockerTest {
         assertFalse(BrowserAdBlocker.shouldBlockNavigation(request("https://example.com/"), null))
     }
 
-    @Ignore("Suspected: ad path patterns are raw substrings, so navigating to an article such as /wiki/Catfish is blocked")
     @Test
     fun `path patterns do not block unrelated top-level pages`() {
         assertFalse(BrowserAdBlocker.shouldBlockNavigation(request("https://en.wikipedia.org/wiki/Catfish"), null))
+        assertFalse(BrowserAdBlocker.shouldBlock(request("https://en.wikipedia.org/wiki/Catfish", mainFrame = true)))
+        // Still blocked as a subresource.
+        assertTrue(blocks("https://cdn.example.com/catfish/banner.png"))
     }
 
-    @Ignore("Suspected: gambling keywords are raw host substrings, so 'bc.game' blocks abc.gamespot.com")
     @Test
     fun `keywords do not match across unrelated hosts`() {
         assertFalse(blocks("https://abc.gamespot.com/"))
+        assertTrue(blocks("https://bc.game/"))
+        assertTrue(blocks("https://vn-kubet.com/"))
+    }
+
+    @Test
+    fun `path patterns with capitals still match`() {
+        BrowserAdBlocker.applyRulePackage(BrowserRulePackage(adPathPatterns = listOf("/AdsScript.js")))
+        assertTrue(blocks("https://cdn.example.com/AdsScript.js"))
     }
 
     @Test

@@ -21,7 +21,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -102,7 +101,6 @@ class BrowserRuleRepositoryTest {
         assertEquals(listOf("https://mirror.test/rules.json"), requested)
     }
 
-    @Ignore("Suspected: a lower version with more domains is applied, then dropped on restart because getActivePackage prefers the bundled version")
     @Test
     fun `lower version with more domains is not applied`() = runTest {
         serve(body = json(BrowserRulePackage(version = 3, adDomains = listOf("1", "2", "3"))))

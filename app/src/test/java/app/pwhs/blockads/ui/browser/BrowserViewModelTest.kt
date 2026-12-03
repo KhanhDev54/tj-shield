@@ -24,7 +24,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -102,7 +101,6 @@ class BrowserViewModelTest {
         }
     }
 
-    @Ignore("Suspected: host:port input without a dot (localhost:8080) is sent to the search engine")
     @Test
     fun `localhost with a port is loaded, not searched`() = runTest {
         assertEquals("http://localhost:8080", resolve("localhost:8080"))
@@ -181,6 +179,7 @@ class BrowserViewModelTest {
     @Test
     fun `picking an element stores the rule and re-injects`() = runTest {
         val vm = newVm()
+        vm.processIntent(BrowserUiIntent.PageFinished("https://www.news.test/story", "Story"))
         vm.processIntent(BrowserUiIntent.ToggleBentoMenu(true))
         vm.processIntent(BrowserUiIntent.ActivateElementPicker)
         assertTrue(vm.uiState.value.isElementPickerActive)
@@ -200,14 +199,24 @@ class BrowserViewModelTest {
         assertFalse(vm.uiState.value.isElementPickerActive)
     }
 
-    @Ignore("the picker bridge is on every page, and the view model saves a rule for whatever domain the page passes")
     @Test
     fun `picked rules are only saved for the page being shown`() = runTest {
         val vm = newVm()
         vm.processIntent(BrowserUiIntent.PageFinished("https://evil.test/", "Evil"))
         vm.processIntent(BrowserUiIntent.ElementRulePicked("body", "bank.test"))
+        vm.processIntent(BrowserUiIntent.ActivateElementPicker)
+        vm.processIntent(BrowserUiIntent.ElementRulePicked("body", "bank.test"))
         advanceUntilIdle()
         assertTrue(dao.rules.value.none { it.domain == "bank.test" })
+    }
+
+    @Test
+    fun `a pick is ignored while the picker is off`() = runTest {
+        val vm = newVm()
+        vm.processIntent(BrowserUiIntent.PageFinished("https://news.test/", "News"))
+        vm.processIntent(BrowserUiIntent.ElementRulePicked("body", "news.test"))
+        advanceUntilIdle()
+        assertTrue(dao.rules.value.isEmpty())
     }
 
     @Test

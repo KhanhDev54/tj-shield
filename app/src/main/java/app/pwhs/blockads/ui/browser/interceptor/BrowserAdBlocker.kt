@@ -44,10 +44,12 @@ object BrowserAdBlocker {
             activeHostSuffixes = rulePackage.adDomains.toSet()
         }
         if (rulePackage.gamblingKeywords.isNotEmpty()) {
-            activeGamblingKeywords = rulePackage.gamblingKeywords
+            activeGamblingKeywords = rulePackage.gamblingKeywords.map { it.lowercase(Locale.US) }
         }
         if (rulePackage.adPathPatterns.isNotEmpty()) {
-            activeAdPathPatterns = rulePackage.adPathPatterns
+            // URLs are compared lowercased, so a pattern with capitals (e.g.
+            // "AdsScript") never matched before.
+            activeAdPathPatterns = rulePackage.adPathPatterns.map { it.lowercase(Locale.US) }
         }
         activeCosmeticCss = rulePackage.cosmeticCss?.takeIf { it.isNotBlank() }
         scriptCache.remove("adblock_cosmetic.css")
@@ -56,10 +58,21 @@ object BrowserAdBlocker {
         scriptCache.remove("adguard_scriptlets.js")
     }
 
-    fun shouldBlock(request: WebResourceRequest): Boolean {
+    fun shouldBlock(request: WebResourceRequest): Boolean =
+        // Path patterns target ad scripts and frames. Applied to the page the
+        // user opens they block ordinary articles such as /wiki/Catfish.
+        matches(request, includePathPatterns = !request.isForMainFrame)
+
+    /**
+     * Evaluates whether an outgoing page navigation should be blocked.
+     * Only host rules apply: path patterns are for subresources.
+     */
+    fun shouldBlockNavigation(request: WebResourceRequest, currentUrl: String?): Boolean =
+        matches(request, includePathPatterns = false)
+
+    private fun matches(request: WebResourceRequest, includePathPatterns: Boolean): Boolean {
         val url = request.url ?: return false
         val host = url.host?.lowercase(Locale.US) ?: return false
-        val fullUrl = url.toString().lowercase(Locale.US)
 
         // 1. Fast host suffix match (O(depth) lookup instead of O(N) loop)
         var checkHost: String? = host
@@ -71,29 +84,37 @@ object BrowserAdBlocker {
             checkHost = if (dot != -1) checkHost.substring(dot + 1) else null
         }
 
-        // 2. Gambling popunder domain keyword match
+        // 2. Gambling popunder domain keyword match, at the start of a host
+        // label so "bc.game" does not hit abc.gamespot.com.
         for (keyword in activeGamblingKeywords) {
-            if (host.contains(keyword)) {
+            if (containsAtLabelStart(host, keyword)) {
                 return true
             }
         }
 
         // 3. Specific ad path patterns match
-        for (pattern in activeAdPathPatterns) {
-            if (fullUrl.contains(pattern)) {
-                return true
+        if (includePathPatterns) {
+            val fullUrl = url.toString().lowercase(Locale.US)
+            for (pattern in activeAdPathPatterns) {
+                if (fullUrl.contains(pattern)) {
+                    return true
+                }
             }
         }
 
         return false
     }
 
-    /**
-     * Evaluates whether an outgoing page navigation should be blocked.
-     * Blocks known ad/gambling/tracking URLs according to active rules.
-     */
-    fun shouldBlockNavigation(request: WebResourceRequest, currentUrl: String?): Boolean {
-        return shouldBlock(request)
+    /** True when [keyword] occurs in [host] at its start or right after a '.' or '-'. */
+    internal fun containsAtLabelStart(host: String, keyword: String): Boolean {
+        if (keyword.isEmpty()) return false
+        var from = 0
+        while (true) {
+            val i = host.indexOf(keyword, from)
+            if (i < 0) return false
+            if (i == 0 || host[i - 1] == '.' || host[i - 1] == '-') return true
+            from = i + 1
+        }
     }
 
     /**
