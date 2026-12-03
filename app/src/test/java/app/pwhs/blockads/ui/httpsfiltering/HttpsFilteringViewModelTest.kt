@@ -229,7 +229,9 @@ class HttpsFilteringViewModelTest {
 
     @Test
     fun `events emitted before the collector starts are delivered`() {
-        val f = HttpsTestFixtures(routingMode = AppPreferences.ROUTING_MODE_WIREGUARD)
+        // The ViewModel no longer emits WireGuardDisabledForHttps (WireGuard and HTTPS filtering
+        // run together), so check the same delivery guarantee on ProxyStarted.
+        val f = HttpsTestFixtures()
         every { f.engine.startStackMitm(any()) } returns TEST_PEM
         val vm = HttpsFilteringViewModel(f.app)
         vm.awaitLoaded()
@@ -237,6 +239,6 @@ class HttpsFilteringViewModelTest {
         vm.toggleEnabled(true)
         awaitTrue { vm.isProxyRunning.value }
         val events = vm.recordEvents()
-        awaitTrue(timeoutMs = 500) { HttpsFilteringEvent.WireGuardDisabledForHttps in events }
+        awaitTrue(timeoutMs = 500) { HttpsFilteringEvent.ProxyStarted in events }
     }
 }
