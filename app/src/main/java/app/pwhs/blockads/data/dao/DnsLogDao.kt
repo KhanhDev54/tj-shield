@@ -119,7 +119,7 @@ interface DnsLogDao {
 
     @Query(
         """
-        SELECT (timestamp / 86400000) * 86400000 AS day,
+        SELECT CAST(strftime('%s', timestamp / 1000, 'unixepoch', 'localtime', 'start of day', 'utc') AS INTEGER) * 1000 AS day,
                COUNT(*) AS total,
                SUM(CASE WHEN isBlocked = 1 THEN 1 ELSE 0 END) AS blocked
         FROM dns_logs
@@ -213,7 +213,8 @@ interface DnsLogDao {
         """
         SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1
         AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+             OR EXISTS (SELECT 1 FROM filter_lists WHERE category = :reason
+                    AND INSTR(',' || dns_logs.blockedBy || ',', ',' || CAST(filter_lists.id AS TEXT) || ',') > 0))
         """
     )
     fun getBlockedCountByReason(reason: String): Flow<Int>
@@ -222,7 +223,8 @@ interface DnsLogDao {
         """
         SELECT COUNT(*) FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since
         AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+             OR EXISTS (SELECT 1 FROM filter_lists WHERE category = :reason
+                    AND INSTR(',' || dns_logs.blockedBy || ',', ',' || CAST(filter_lists.id AS TEXT) || ',') > 0))
         """
     )
     fun getBlockedCountByReasonSince(reason: String, since: Long): Flow<Int>
@@ -231,7 +233,8 @@ interface DnsLogDao {
         """
         SELECT * FROM dns_logs WHERE isBlocked = 1
         AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+             OR EXISTS (SELECT 1 FROM filter_lists WHERE category = :reason
+                    AND INSTR(',' || dns_logs.blockedBy || ',', ',' || CAST(filter_lists.id AS TEXT) || ',') > 0))
         ORDER BY timestamp DESC
         """
     )
@@ -241,7 +244,8 @@ interface DnsLogDao {
         """
         SELECT * FROM dns_logs WHERE isBlocked = 1 AND timestamp > :since
         AND (INSTR(',' || blockedBy || ',', ',' || :reason || ',') > 0
-             OR blockedBy IN (SELECT CAST(id AS TEXT) FROM filter_lists WHERE category = :reason))
+             OR EXISTS (SELECT 1 FROM filter_lists WHERE category = :reason
+                    AND INSTR(',' || dns_logs.blockedBy || ',', ',' || CAST(filter_lists.id AS TEXT) || ',') > 0))
         ORDER BY timestamp DESC
         """
     )

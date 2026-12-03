@@ -128,6 +128,9 @@ class FilterDownloadManager(
                 }
             }
 
+            // Extract every entry to a staging file first, so a corrupt zip never truncates
+            // the filter that is already cached and in use.
+            val staged = linkedMapOf<File, File>()
             java.util.zip.ZipFile(tempZip).use { zip ->
                 val entries = zip.entries()
                 while (entries.hasMoreElements()) {
@@ -141,18 +144,32 @@ class FilterDownloadManager(
                         else -> null
                     }
                     targetFile?.let { out ->
+                        val stage = File(out.parentFile, "${out.name}.extract")
+                        staged[out] = stage
                         zip.getInputStream(entry).use { input ->
-                            FileOutputStream(out).use { output ->
+                            FileOutputStream(stage).use { output ->
                                 input.copyTo(output)
                             }
                         }
                     }
                 }
             }
+            try {
+                for ((target, stage) in staged) {
+                    if (!stage.renameTo(target)) {
+                        stage.copyTo(target, overwrite = true)
+                    }
+                }
+            } finally {
+                staged.values.forEach { it.delete() }
+            }
             Timber.d("Successfully extracted zip for filter")
             true
         } catch (e: Exception) {
             Timber.e(e, "Failed to download and extract filter zip: $url")
+            listOf(bloomFile, trieFile, cssFile, scriptletFile, modulesFile).forEach {
+                File(it.parentFile, "${it.name}.extract").delete()
+            }
             false
         } finally {
             tempZip.delete()

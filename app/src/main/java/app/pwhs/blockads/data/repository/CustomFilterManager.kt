@@ -15,6 +15,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.Json
 
 class CustomFilterManager(
     private val context: Context,
@@ -48,6 +51,7 @@ class CustomFilterManager(
         }
         val combinedUrl = cleanUrls.joinToString("\n")
 
+        var insertedId = 0L
         try {
             val existing = filterListDao.getByOriginalUrl(combinedUrl)
             if (existing != null) {
@@ -104,7 +108,7 @@ class CustomFilterManager(
                 lastUpdated = System.currentTimeMillis()
             )
 
-            val insertedId = filterListDao.insert(filterEntity)
+            insertedId = filterListDao.insert(filterEntity)
             val copied = copyExtractedArtifacts(extractedFiles, insertedId)
 
             val updatedEntity = filterEntity.copy(
@@ -121,6 +125,8 @@ class CustomFilterManager(
             Result.success(updatedEntity)
         } catch (e: Exception) {
             Timber.e(e, "Failed to add custom filter via API, trying local compile")
+            // Don't leave a half-written row behind next to the local attempt.
+            if (insertedId > 0) localCompiler.removePartialFilter(insertedId)
             addCustomFilterLocally(cleanUrls, displayName, category)
         }
     }
@@ -374,17 +380,18 @@ class CustomFilterManager(
     )
 
     internal fun parseInfoJson(json: String): FilterInfo {
-        fun extractString(key: String): String? =
-            "\"$key\"\\s*:\\s*\"(.*?)\"".toRegex().find(json)?.groupValues?.get(1)
-
-        fun extractInt(key: String): Int =
-            "\"$key\"\\s*:\\s*(\\d+)".toRegex().find(json)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        // A real JSON parser, so escaped quotes and \/ in values decode correctly.
+        val obj = runCatching { Json.parseToJsonElement(json).jsonObject }.getOrNull()
+        fun string(key: String): String? =
+            (obj?.get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
+        fun int(key: String): Int =
+            (obj?.get(key) as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
 
         return FilterInfo(
-            name = extractString("name") ?: "Custom Filter",
-            url = extractString("url") ?: "",
-            ruleCount = extractInt("ruleCount"),
-            updatedAt = extractString("updatedAt") ?: ""
+            name = string("name") ?: "Custom Filter",
+            url = string("url") ?: "",
+            ruleCount = int("ruleCount"),
+            updatedAt = string("updatedAt") ?: ""
         )
     }
 }

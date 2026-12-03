@@ -9,6 +9,9 @@ import io.ktor.http.contentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.Json
 
 /**
  * Response from the backend filter compiler API.
@@ -110,20 +113,19 @@ class CustomFilterApi(
 
     // ── Manual JSON parsing (no serialization plugin) ──────────────────
 
-    private fun extractString(json: String, key: String): String? {
-        val pattern = "\"$key\"\\s*:\\s*\"(.*?)\"".toRegex()
-        return pattern.find(json)?.groupValues?.get(1)
-    }
+    // Parsed as real JSON so escapes such as \/ and \" decode; a body that is
+    // not a JSON object (an HTML error page) yields nothing.
+    private fun field(json: String, key: String): JsonPrimitive? =
+        runCatching { Json.parseToJsonElement(json).jsonObject[key] as? JsonPrimitive }.getOrNull()
 
-    private fun extractInt(json: String, key: String): Int {
-        val pattern = "\"$key\"\\s*:\\s*(\\d+)".toRegex()
-        return pattern.find(json)?.groupValues?.get(1)?.toIntOrNull() ?: 0
-    }
+    private fun extractString(json: String, key: String): String? =
+        field(json, key)?.takeIf { it.isString }?.content
 
-    private fun extractLong(json: String, key: String): Long {
-        val pattern = "\"$key\"\\s*:\\s*(\\d+)".toRegex()
-        return pattern.find(json)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
-    }
+    private fun extractInt(json: String, key: String): Int =
+        field(json, key)?.content?.toIntOrNull() ?: 0
+
+    private fun extractLong(json: String, key: String): Long =
+        field(json, key)?.content?.toLongOrNull() ?: 0L
 
     private fun escapeJson(str: String): String =
         str.replace("\\", "\\\\")

@@ -17,7 +17,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -52,7 +51,6 @@ class FilterListRepositoryTest {
             """"ruleCount":10,"originalUrl":"$originalUrl","bloomUrl":"https://cdn.example/$name.bloom",""" +
             """"trieUrl":"https://cdn.example/$name.trie"}"""
 
-    @Ignore("known bug: catalog sync matches rows by name and converts a same-named user filter")
     @Test
     fun `sync leaves a user's filter alone when a built-in shares its name`() = runTest {
         db.filterListDao().insert(FilterList(name = "EasyList", url = "https://mine.example/list.txt"))
@@ -64,7 +62,6 @@ class FilterListRepositoryTest {
         assertEquals(listOf("https://mine.example/list.txt"), mine.map { it.url })
     }
 
-    @Ignore("known bug: catalog sync deletes enabled built-ins missing from the catalog")
     @Test
     fun `sync keeps an enabled built-in that is missing from the remote catalog`() = runTest {
         db.filterListDao().insert(FilterList(name = "Retired", url = "https://old.example", isBuiltIn = true))
@@ -88,9 +85,10 @@ class FilterListRepositoryTest {
         assertEquals("https://cdn.example/EasyList.trie", row.trieUrl)
     }
 
-    @Ignore("known bug: forced update reports success when every download fails")
     @Test
     fun `force update fails when every enabled built-in download fails`() = runTest {
+        // The store flavor ships no remote catalog sync, so there is no built-in to update.
+        if (app.pwhs.blockads.BuildConfig.IS_STORE) return@runTest
         catalog = "[${remote("EasyList", "https://easylist.to/easylist/easylist.txt")}]"
         val repo = repository()
         repo.fetchAndSyncRemoteFilterLists()

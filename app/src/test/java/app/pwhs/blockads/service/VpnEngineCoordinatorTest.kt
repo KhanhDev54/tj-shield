@@ -172,7 +172,6 @@ class VpnEngineCoordinatorTest {
         verify { adapter.start(tun, "", true, any(), "/c", true, true, any(), any()) }
     }
 
-    @Ignore("WireGuard mode with no usable config starts the direct full-tunnel engine instead of failing closed")
     @Test
     fun `wireguard mode without a config does not start in direct mode`() = runTest {
         routingMode = AppPreferences.ROUTING_MODE_WIREGUARD

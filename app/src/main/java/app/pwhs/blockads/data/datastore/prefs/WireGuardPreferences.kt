@@ -20,6 +20,8 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
         val KEY_ROUTING_MODE = stringPreferencesKey("routing_mode")
         val KEY_WG_CONFIG_JSON = stringPreferencesKey("wg_config_json")
         val KEY_WG_PROFILES_JSON = stringPreferencesKey("wg_profiles_json")
+        // The last profile list that failed to parse, kept so a save does not destroy it.
+        val KEY_WG_PROFILES_JSON_UNREADABLE = stringPreferencesKey("wg_profiles_json_unreadable")
         val KEY_WG_ACTIVE_PROFILE_ID = stringPreferencesKey("wg_active_profile_id")
         val KEY_EXCLUDE_LAN = booleanPreferencesKey("exclude_lan")
         val KEY_ALLOW_APP_BYPASS = booleanPreferencesKey("allow_app_bypass")
@@ -72,6 +74,17 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
         return emptyList()
     }
 
+    /**
+     * Profiles that fail to parse read as an empty list, so the next save would
+     * overwrite them for good. Copy the raw text aside first.
+     */
+    private fun keepUnreadableProfiles(prefs: MutablePreferences) {
+        val raw = prefs[KEY_WG_PROFILES_JSON] ?: return
+        if (WireGuardProfileList.parseOrNull(raw) == null) {
+            prefs[KEY_WG_PROFILES_JSON_UNREADABLE] = raw
+        }
+    }
+
     private fun readActiveIdFromPrefs(prefs: Preferences): String? {
         prefs[KEY_WG_ACTIVE_PROFILE_ID]?.let { return it }
         if (prefs[KEY_WG_CONFIG_JSON] != null) return LEGACY_PROFILE_ID
@@ -114,6 +127,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
             if (idx >= 0) current[idx] = profileToSave else current.add(profileToSave)
 
             val distinct = deduplicateWgProfiles(current)
+            keepUnreadableProfiles(prefs)
             prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(distinct).toJson()
             if (makeActive) prefs[KEY_WG_ACTIVE_PROFILE_ID] = profileToSave.id
             prefs.remove(KEY_WG_CONFIG_JSON)
@@ -127,6 +141,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
             val distinct = deduplicateWgProfiles(current)
             removedCount = current.size - distinct.size
             if (removedCount > 0) {
+                keepUnreadableProfiles(prefs)
                 prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(distinct).toJson()
                 if (prefs[KEY_WG_ACTIVE_PROFILE_ID] != null && distinct.none { it.id == prefs[KEY_WG_ACTIVE_PROFILE_ID] }) {
                     val nextActive = distinct.firstOrNull { it.configIssue == null }?.id
@@ -154,6 +169,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
     suspend fun removeWgProfile(id: String) {
         dataStore.edit { prefs ->
             val current = readProfilesFromPrefs(prefs).filterNot { it.id == id }
+            keepUnreadableProfiles(prefs)
             prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(current).toJson()
             if (prefs[KEY_WG_ACTIVE_PROFILE_ID] == id) {
                 val newActive = current.firstOrNull { it.configIssue == null }?.id
@@ -179,6 +195,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
             val current = readProfilesFromPrefs(prefs).map {
                 if (it.id == id) it.copy(name = name) else it
             }
+            keepUnreadableProfiles(prefs)
             prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(current).toJson()
             prefs.remove(KEY_WG_CONFIG_JSON)
         }
@@ -206,6 +223,7 @@ class WireGuardPreferences(private val dataStore: DataStore<Preferences>) {
                 return@edit
             }
             val profile = WireGuardProfile(LEGACY_PROFILE_ID, "Default", cfg)
+            keepUnreadableProfiles(prefs)
             prefs[KEY_WG_PROFILES_JSON] = WireGuardProfileList(listOf(profile)).toJson()
             prefs[KEY_WG_ACTIVE_PROFILE_ID] = profile.id
             prefs.remove(KEY_WG_CONFIG_JSON)

@@ -11,7 +11,6 @@ import app.pwhs.blockads.data.entities.WireGuardProfile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,7 +35,6 @@ class WireGuardProfileCorruptionTest {
         ),
     )
 
-    @Ignore("known bug: saving over an unparseable profile list overwrites every stored profile")
     @Test
     fun `saving a profile never destroys stored profiles that fail to parse`() = runTest {
         val store = newStore()
