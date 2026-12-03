@@ -129,7 +129,8 @@ class VpnSessionControllerTest {
     fun `boot start waits for a network before establishing`() = session { f ->
         f.networkAvailable = false
         f.controller.start(startedFromBoot = true)
-        advanceUntilIdle()
+        // Stay inside the boot network wait; advanceUntilIdle would run past its timeout.
+        advanceTimeBy(VpnSessionController.BOOT_NETWORK_WAIT_MS / 2)
         assertEquals(0, f.establishCalls)
         assertEquals("phase#${R.string.vpn_phase_waiting_network}", f.controller.connectingPhase)
 
