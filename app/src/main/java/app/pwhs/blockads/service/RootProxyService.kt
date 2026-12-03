@@ -175,6 +175,8 @@ class RootProxyService : Service() {
 
         when (intent?.action) {
             ACTION_STOP -> {
+                // A manual stop overrides an earlier "pause for 1 hour"; don't turn back on later.
+                androidx.work.WorkManager.getInstance(this).cancelUniqueWork(RootProxyResumeWorker.WORK_NAME)
                 stopProxy()
                 return START_NOT_STICKY
             }

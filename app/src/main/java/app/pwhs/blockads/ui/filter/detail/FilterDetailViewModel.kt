@@ -65,7 +65,7 @@ class FilterDetailViewModel(
     private val _isSavingEdit = MutableStateFlow(false)
     val isSavingEdit: StateFlow<Boolean> = _isSavingEdit.asStateFlow()
 
-    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 1)
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     fun setTestDomainQuery(query: String) {
@@ -88,6 +88,8 @@ class FilterDetailViewModel(
         viewModelScope.launch {
             val f = filter.value ?: return@launch
             filterListDao.setEnabled(f.id, !f.isEnabled)
+            // Same as the list screen: the engine only drops or picks up the filter after a reload.
+            filterRepo.loadAllEnabledFilters()
             ServiceController.requestRestart(application.applicationContext)
         }
     }
@@ -158,7 +160,9 @@ class FilterDetailViewModel(
         viewModelScope.launch {
             val f = filter.value ?: return@launch
             if (!f.isBuiltIn) {
-                filterListDao.delete(f)
+                // Removes the compiled binaries too, not just the row.
+                customFilterManager.deleteCustomFilter(f)
+                filterRepo.loadAllEnabledFilters()
                 ServiceController.requestRestart(application.applicationContext)
             }
         }

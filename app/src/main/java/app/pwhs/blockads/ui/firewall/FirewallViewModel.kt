@@ -134,7 +134,9 @@ class FirewallViewModel(
     private fun loadApps() {
         viewModelScope.launch {
             _isLoading.value = true
-            val apps = withContext(Dispatchers.IO) {
+            // A PackageManager failure (binder died, too many packages) must not leave the
+            // screen on its spinner forever; keep whatever list we already had.
+            val apps = runCatching { withContext(Dispatchers.IO) {
                 val pm = application.applicationContext.packageManager
                 val existingBlockedPackages = runCatching {
                     firewallRuleDao.getAll().first().map { it.packageName }.toSet()
@@ -157,8 +159,11 @@ class FirewallViewModel(
                         )
                     }
                     .sortedBy { it.label.lowercase() }
-            }
-            _installedApps.value = apps
+            } }.onFailure {
+                if (it is kotlinx.coroutines.CancellationException) throw it
+                timber.log.Timber.e(it, "Failed to load installed apps")
+            }.getOrNull()
+            if (apps != null) _installedApps.value = apps
             _isLoading.value = false
         }
     }

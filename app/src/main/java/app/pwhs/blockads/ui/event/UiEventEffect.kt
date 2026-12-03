@@ -48,6 +48,7 @@ fun UiEventEffect(
     }
 }
 
+/** tryEmit drops the event when the buffer is full, so event flows need room for a burst of toasts. */
 fun MutableSharedFlow<UiEvent>.toast(
     @StringRes resId: Int,
     args: List<Any> = emptyList()

@@ -107,6 +107,7 @@ class FilterCompileWorker(
 
             if (ruleCount == 0) {
                 showResultNotification(name, false, "No valid domains found")
+                removeEmptyPlaceholder(existingId)
                 return Result.failure()
             }
 
@@ -187,14 +188,7 @@ class FilterCompileWorker(
         } catch (e: Exception) {
             Timber.e(e, "FilterCompileWorker failed")
             showResultNotification(name, false, e.message ?: "Compilation failed")
-            // Delete placeholder if it was a new filter that failed
-            if (existingId > 0) {
-                val existing = filterListDao.getById(existingId)
-                if (existing != null && existing.ruleCount == 0) {
-                    filterListDao.delete(existing)
-                    Timber.d("Deleted failed placeholder filter id=$existingId")
-                }
-            }
+            removeEmptyPlaceholder(existingId)
             return Result.failure()
         } finally {
             tempFile.delete()
@@ -203,6 +197,16 @@ class FilterCompileWorker(
             tempCss.delete()
             tempScriptlets.delete()
             tempModules.delete()
+        }
+    }
+
+    /** A new list's "Compiling" placeholder has no rules yet; a failed compile must not leave it behind. */
+    private suspend fun removeEmptyPlaceholder(existingId: Long) {
+        if (existingId <= 0) return
+        val existing = filterListDao.getById(existingId)
+        if (existing != null && existing.ruleCount == 0) {
+            filterListDao.delete(existing)
+            Timber.d("Deleted failed placeholder filter id=$existingId")
         }
     }
 

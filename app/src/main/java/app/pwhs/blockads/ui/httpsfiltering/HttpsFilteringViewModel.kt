@@ -16,16 +16,16 @@ import app.pwhs.blockads.service.AdBlockVpnService
 import app.pwhs.blockads.service.ServiceController
 import app.pwhs.blockads.utils.CaCertHelper
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,8 +75,10 @@ class HttpsFilteringViewModel(
     private val _certStatus = MutableStateFlow(CertStatus.UNKNOWN)
     val certStatus: StateFlow<CertStatus> = _certStatus.asStateFlow()
 
-    private val _events = MutableSharedFlow<HttpsFilteringEvent>()
-    val events: SharedFlow<HttpsFilteringEvent> = _events.asSharedFlow()
+    // A Channel keeps an event raised before the screen starts collecting (for example right
+    // after a toggle during recomposition) instead of dropping it like a replay-less SharedFlow.
+    private val _events = Channel<HttpsFilteringEvent>(Channel.BUFFERED)
+    val events: Flow<HttpsFilteringEvent> = _events.receiveAsFlow()
 
     val isProxyVpnActive: StateFlow<Boolean> = appPrefs.routingMode.map { mode ->
         isProxyVpnRoutingMode(mode)
@@ -101,11 +103,11 @@ class HttpsFilteringViewModel(
     fun toggleEnabled(enabled: Boolean) {
         viewModelScope.launch {
             if (enabled && isProxyVpnRoutingMode(appPrefs.getRoutingModeSnapshot())) {
-                _events.emit(HttpsFilteringEvent.ProxyVpnActiveConflict)
+                _events.send(HttpsFilteringEvent.ProxyVpnActiveConflict)
                 return@launch
             }
             if (enabled && _certStatus.value == CertStatus.NOT_INSTALLED) {
-                _events.emit(HttpsFilteringEvent.CertNotInstalled)
+                _events.send(HttpsFilteringEvent.CertNotInstalled)
                 return@launch
             }
             _isEnabled.value = enabled
@@ -178,16 +180,17 @@ class HttpsFilteringViewModel(
      * Checks if our Root CA is installed in the Android trust store (user or system).
      */
     fun checkCertInTrustStore(): Boolean {
-        val caPem = ensureCaCertPem()
+        // Read-only: opening the screen must not create a CA the user never asked for.
+        val caPem = ensureCaCertPem(generateIfMissing = false) ?: return false
         return CaCertHelper.checkCertInTrustStore(caPem)
     }
 
-    private fun ensureCaCertPem(): String? {
+    private fun ensureCaCertPem(generateIfMissing: Boolean = true): String? {
         var pem = _caCertPem.value
         if (pem.isNullOrEmpty()) {
             val certDir = getApplication<Application>().filesDir.absolutePath
             pem = engine.getMitmCACert(certDir)
-            if (pem.isNullOrEmpty()) {
+            if (pem.isNullOrEmpty() && generateIfMissing) {
                 pem = engine.startStackMitm(certDir)
             }
             if (!pem.isNullOrEmpty()) _caCertPem.value = pem
@@ -205,7 +208,7 @@ class HttpsFilteringViewModel(
         viewModelScope.launch {
             val pem = ensureCaCertPem()
             if (pem == null) {
-                _events.emit(HttpsFilteringEvent.Error("Could not generate CA certificate."))
+                _events.send(HttpsFilteringEvent.Error("Could not generate CA certificate."))
                 return@launch
             }
 
@@ -219,14 +222,14 @@ class HttpsFilteringViewModel(
                     )
                     _certExported.value = true
                     if (legacyFile == null) {
-                        _events.emit(HttpsFilteringEvent.CaCertSavedToDownloads(fileName))
+                        _events.send(HttpsFilteringEvent.CaCertSavedToDownloads(fileName))
                     } else {
-                        _events.emit(HttpsFilteringEvent.CaCertExportedLegacy(legacyFile))
+                        _events.send(HttpsFilteringEvent.CaCertExportedLegacy(legacyFile))
                     }
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Failed to export CA cert")
-                _events.emit(HttpsFilteringEvent.Error("Failed to export: ${e.message}"))
+                _events.send(HttpsFilteringEvent.Error("Failed to export: ${e.message}"))
             }
         }
     }
@@ -270,14 +273,14 @@ class HttpsFilteringViewModel(
                 if (!caPem.isNullOrEmpty()) {
                     _caCertPem.value = caPem
                     _isProxyRunning.value = true
-                    _events.emit(HttpsFilteringEvent.ProxyStarted)
+                    _events.send(HttpsFilteringEvent.ProxyStarted)
                     Timber.d("HTTPS filtering started (stack MITM)")
                 } else {
-                    _events.emit(HttpsFilteringEvent.Error("Failed to start HTTPS filtering"))
+                    _events.send(HttpsFilteringEvent.Error("Failed to start HTTPS filtering"))
                 }
             } catch (e: Exception) {
                 Timber.e(e, "Error starting HTTPS filtering")
-                _events.emit(HttpsFilteringEvent.Error("Error: ${e.message}"))
+                _events.send(HttpsFilteringEvent.Error("Error: ${e.message}"))
             }
         }
     }
@@ -286,7 +289,7 @@ class HttpsFilteringViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _isProxyRunning.value = false
-                _events.emit(HttpsFilteringEvent.ProxyStopped)
+                _events.send(HttpsFilteringEvent.ProxyStopped)
                 Timber.d("HTTPS filtering stopped")
             } catch (e: Exception) {
                 Timber.e(e, "Error stopping HTTPS filtering")

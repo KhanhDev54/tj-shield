@@ -280,7 +280,13 @@ class AdBlockVpnService : VpnService() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val startedFromBoot = intent?.getBooleanExtra(EXTRA_STARTED_FROM_BOOT, false) ?: false
         return when (intent?.action) {
-            ACTION_STOP -> { isPaused = false; session.stop(); START_NOT_STICKY }
+            ACTION_STOP -> {
+                isPaused = false
+                // A manual stop overrides an earlier "pause for 1 hour"; don't turn back on later.
+                WorkManager.getInstance(this).cancelUniqueWork(VpnResumeWorker.WORK_NAME)
+                session.stop()
+                START_NOT_STICKY
+            }
             ACTION_PAUSE_1H -> { pauseVpn(); START_NOT_STICKY }
             ACTION_RESTART -> { isPaused = false; session.restart(); START_STICKY }
             else -> { isPaused = false; session.start(startedFromBoot); START_STICKY }

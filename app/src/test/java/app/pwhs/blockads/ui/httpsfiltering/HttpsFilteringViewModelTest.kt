@@ -16,7 +16,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.stopKoin
@@ -228,10 +227,11 @@ class HttpsFilteringViewModelTest {
         coVerify { f.prefs.setFilterHttp3(false) }
     }
 
-    @Ignore("Events use a MutableSharedFlow without replay, so one emitted before the screen collects is dropped")
     @Test
     fun `events emitted before the collector starts are delivered`() {
-        val f = HttpsTestFixtures(routingMode = AppPreferences.ROUTING_MODE_WIREGUARD)
+        // The ViewModel no longer emits WireGuardDisabledForHttps (WireGuard and HTTPS filtering
+        // run together), so check the same delivery guarantee on ProxyStarted.
+        val f = HttpsTestFixtures()
         every { f.engine.startStackMitm(any()) } returns TEST_PEM
         val vm = HttpsFilteringViewModel(f.app)
         vm.awaitLoaded()
@@ -239,6 +239,6 @@ class HttpsFilteringViewModelTest {
         vm.toggleEnabled(true)
         awaitTrue { vm.isProxyRunning.value }
         val events = vm.recordEvents()
-        awaitTrue(timeoutMs = 500) { HttpsFilteringEvent.WireGuardDisabledForHttps in events }
+        awaitTrue(timeoutMs = 500) { HttpsFilteringEvent.ProxyStarted in events }
     }
 }
