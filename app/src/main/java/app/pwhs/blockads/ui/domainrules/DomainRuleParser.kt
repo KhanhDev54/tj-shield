@@ -4,6 +4,9 @@ object DomainRuleParser {
     private val IP_HOSTS_REGEX = Regex("^(?:127\\.0\\.0\\.1|0\\.0\\.0\\.0|::1|::)\\s+(\\S+)")
     private val DOMAIN_REGEX = Regex("^(?:\\*\\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
 
+    /** True for a plain domain such as ads.example.com or *.example.com (lowercase). */
+    fun isDomain(candidate: String): Boolean = DOMAIN_REGEX.matches(candidate)
+
     fun parseDomains(content: String): List<String> {
         val result = linkedSetOf<String>()
         content.lineSequence().forEach { rawLine ->

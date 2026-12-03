@@ -148,10 +148,12 @@ class WireGuardEditViewModel(
         }
     }
 
+    // Keys are validated as trimmed because save() trims them: a key pasted
+    // with a trailing newline or space is fine.
     private fun validate(s: WireGuardEditState): Map<String, String> {
         val errs = mutableMapOf<String, String>()
         if (s.name.isBlank()) errs[FIELD_NAME] = "Name is required"
-        WireGuardValidators.key(s.privateKey, "Private key")?.let { errs[FIELD_PRIVATE_KEY] = it }
+        WireGuardValidators.key(s.privateKey.trim(), "Private key")?.let { errs[FIELD_PRIVATE_KEY] = it }
 
         val addresses = s.addresses.splitTrim()
         if (addresses.isEmpty()) {
@@ -170,9 +172,9 @@ class WireGuardEditViewModel(
             errs[FIELD_PEERS] = "At least one peer is required"
         }
         for (peer in s.peers) {
-            WireGuardValidators.key(peer.publicKey, "Public key")
+            WireGuardValidators.key(peer.publicKey.trim(), "Public key")
                 ?.let { errs["peer.${peer.rowId}.publicKey"] = it }
-            WireGuardValidators.key(peer.presharedKey, "Preshared key", optional = true)
+            WireGuardValidators.key(peer.presharedKey.trim(), "Preshared key", optional = true)
                 ?.let { errs["peer.${peer.rowId}.presharedKey"] = it }
             WireGuardValidators.endpoint(peer.endpoint, optional = true)
                 ?.let { errs["peer.${peer.rowId}.endpoint"] = it }

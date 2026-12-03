@@ -42,6 +42,7 @@ data class CidrBlock(
             val parts = cidr.trim().split("/")
             val ipParts = parts[0].split(".").map { it.toInt() }
             require(ipParts.size == 4) { "Invalid IPv4 address: ${parts[0]}" }
+            require(ipParts.all { it in 0..255 }) { "Invalid IPv4 address: ${parts[0]}" }
             val ipLong = ((ipParts[0].toLong() and 0xFF) shl 24) or
                     ((ipParts[1].toLong() and 0xFF) shl 16) or
                     ((ipParts[2].toLong() and 0xFF) shl 8) or
