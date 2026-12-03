@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">Más opciones</string>
     <string name="wireguard_no_peer">(sin par)</string>
     <string name="wireguard_issue_no_allowed_ips">Ningún peer tiene Allowed IPs, así que no se tunelizaría nada</string>
+    <string name="wireguard_issue_unreadable_config">No hay configuración de WireGuard guardada o no se puede leer. Vuelve a importar la configuración</string>
     <string name="wireguard_issue_malformed_allowed_ips">Allowed IPs no válidas: %1$s</string>
     <string name="wireguard_issue_fix_first">Corrige \'%1$s\' primero: %2$s</string>
     <string name="wireguard_config_invalid_title">El perfil de WireGuard necesita corrección</string>

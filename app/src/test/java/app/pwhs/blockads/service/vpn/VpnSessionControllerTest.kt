@@ -14,7 +14,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 /** Start, stop, retry and revoke paths of [VpnSessionController] on virtual time. */
@@ -147,7 +146,6 @@ class VpnSessionControllerTest {
         assertEquals(VpnState.RUNNING, f.state)
     }
 
-    @Ignore("known bug: a boot start with no network waits forever in STARTING; there is no timeout")
     @Test
     fun `boot start gives up waiting for a network eventually`() = session { f ->
         f.networkAvailable = false
@@ -222,7 +220,6 @@ class VpnSessionControllerTest {
         assertEquals(VpnState.RUNNING, f.state)
     }
 
-    @Ignore("known bug: a network-switch reconnect resets uptime; startFromSupervisor clears isReconnecting before the start job reads it")
     @Test
     fun `a supervisor reconnect keeps the uptime`() = session { f ->
         startRunning(f)

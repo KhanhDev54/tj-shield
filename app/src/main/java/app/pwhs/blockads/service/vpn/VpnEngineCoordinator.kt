@@ -317,17 +317,24 @@ class VpnEngineCoordinator(
         }
     }
 
+    private var filterWatcherJob: Job? = null
+
     fun startFilterUpdateWatcher(scope: CoroutineScope, goTunnelAdapter: GoTunnelAdapter) {
-        scope.launch {
-            filterRepo.domainCountFlow.drop(1).collectLatest { count ->
-                Timber.d("Filter count changed to $count. Dynamically updating Native Go Tries & Cosmetic rules.")
-                goTunnelAdapter.updateTries()
-                goTunnelAdapter.updateCosmeticRules()
+        // Every VPN start calls this; without cancelling the previous watcher each restart
+        // added another collector and one filter change reloaded the tries N times.
+        filterWatcherJob?.cancel()
+        filterWatcherJob = scope.launch {
+            launch {
+                filterRepo.domainCountFlow.drop(1).collectLatest { count ->
+                    Timber.d("Filter count changed to $count. Dynamically updating Native Go Tries & Cosmetic rules.")
+                    goTunnelAdapter.updateTries()
+                    goTunnelAdapter.updateCosmeticRules()
+                }
             }
-        }
-        scope.launch {
-            appPrefs.appLanguage.collectLatest { lang ->
-                app.pwhs.blockads.utils.LocaleHelper.syncLocalAssetLanguage(context, lang)
+            launch {
+                appPrefs.appLanguage.collectLatest { lang ->
+                    app.pwhs.blockads.utils.LocaleHelper.syncLocalAssetLanguage(context, lang)
+                }
             }
         }
     }

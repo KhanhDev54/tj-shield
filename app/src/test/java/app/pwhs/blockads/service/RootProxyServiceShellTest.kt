@@ -32,7 +32,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.startKoin
@@ -170,7 +169,6 @@ class RootProxyServiceShellTest {
         assertEquals(IptablesManager.teardownCommands(), shell.batches.last())
     }
 
-    @Ignore("known bug: stop during STARTING does not cancel the start job, which then ends RUNNING")
     @Test
     fun `stop during STARTING ends STOPPED`() {
         val gate = CompletableDeferred<Unit>()
@@ -182,7 +180,6 @@ class RootProxyServiceShellTest {
         assertEquals(VpnState.STOPPED, RootProxyService.state.value)
     }
 
-    @Ignore("known bug: onTaskRemoved removes the iptables rules but the state stays RUNNING")
     @Test
     fun `task removal does not leave a RUNNING state without rules`() {
         startRunning()

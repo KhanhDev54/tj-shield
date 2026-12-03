@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">더보기</string>
     <string name="wireguard_no_peer">(피어 없음)</string>
     <string name="wireguard_issue_no_allowed_ips">Allowed IPs가 있는 피어가 없어 아무것도 터널링되지 않습니다</string>
+    <string name="wireguard_issue_unreadable_config">저장된 WireGuard 구성이 없거나 읽을 수 없습니다. 구성을 다시 가져오세요</string>
     <string name="wireguard_issue_malformed_allowed_ips">잘못된 Allowed IPs: %1$s</string>
     <string name="wireguard_issue_fix_first">먼저 \'%1$s\'을(를) 수정하세요: %2$s</string>
     <string name="wireguard_config_invalid_title">WireGuard 프로필을 수정해야 합니다</string>

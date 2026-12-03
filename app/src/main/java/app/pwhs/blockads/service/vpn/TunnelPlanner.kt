@@ -28,17 +28,18 @@ object TunnelPlanner {
     ): TunnelPlan {
         val isWireGuardMode = input.routingMode == AppPreferences.ROUTING_MODE_WIREGUARD
         var resolvedWgConfigJson = ""
+        // WireGuard mode fails closed: a direct tunnel would send traffic the user expects
+        // to go through WireGuard straight out of the device.
         val wgConfig: WireGuardConfig? = if (isWireGuardMode) {
-            input.wgConfigJson?.let {
-                try {
-                    val resolved = resolveEndpoints(WireGuardConfig.fromJson(it))
-                    resolvedWgConfigJson = resolved.toJson()
-                    resolved
-                } catch (e: Exception) {
-                    Timber.e(e, "Failed to parse WireGuard config, falling back to direct")
-                    null
-                }
+            val json = requireNotNull(input.wgConfigJson) { "WireGuard mode has no saved config" }
+            val resolved = try {
+                resolveEndpoints(WireGuardConfig.fromJson(json))
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to parse WireGuard config")
+                throw IllegalArgumentException("WireGuard config is unusable", e)
             }
+            resolvedWgConfigJson = resolved.toJson()
+            resolved
         } else null
 
         val base = if (wgConfig != null) wireGuardPlan(wgConfig, input) else directPlan(input)
@@ -53,12 +54,7 @@ object TunnelPlanner {
     }
 
     private fun wireGuardPlan(config: WireGuardConfig, input: TunnelPlanInput): TunnelPlan {
-        val addresses = config.interfaceConfig.address.map { addr ->
-            val parts = addr.split("/")
-            val ip = parts[0]
-            val prefix = parts.getOrNull(1)?.toIntOrNull()
-            Cidr(ip, prefix ?: if (ip.contains(":")) 128 else 32)
-        } + Cidr("100.64.100.2", 32)
+        val addresses = config.interfaceConfig.address.map(::parseInterfaceAddress) + Cidr("100.64.100.2", 32)
 
         val excludes = if (input.excludeLan && input.sdkInt >= Build.VERSION_CODES.TIRAMISU) {
             LAN_EXCLUDES.map { TunnelRoute(it, excluded = true) }
@@ -80,6 +76,25 @@ object TunnelPlanner {
             isWireGuard = true,
             fellBackToDirect = false,
         )
+    }
+
+    private val IPV4 = Regex("""^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$""")
+    private val IPV6 = Regex("""^[0-9A-Fa-f:.]+$""")
+
+    /** Rejects a bad Address up front; the builder would only fail it at establish time and be retried. */
+    internal fun parseInterfaceAddress(addr: String): Cidr {
+        val parts = addr.trim().split("/")
+        require(parts.size <= 2) { "Malformed interface address: $addr" }
+        val ip = parts[0]
+        val isV6 = ip.contains(":")
+        require(if (isV6) IPV6.matches(ip) && ip.count { it == ':' } >= 2 else IPV4.matches(ip)) {
+            "Malformed interface address: $addr"
+        }
+        val max = if (isV6) 128 else 32
+        val prefix = parts.getOrNull(1)?.let {
+            it.toIntOrNull()?.takeIf { p -> p in 0..max } ?: throw IllegalArgumentException("Malformed interface address: $addr")
+        } ?: max
+        return Cidr(ip, prefix)
     }
 
     private fun directPlan(input: TunnelPlanInput): TunnelPlan = TunnelPlan(

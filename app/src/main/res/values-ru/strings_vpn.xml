@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">Дополнительно</string>
     <string name="wireguard_no_peer">(нет узла)</string>
     <string name="wireguard_issue_no_allowed_ips">Ни у одного пира нет Allowed IPs, поэтому ничего не пойдёт через туннель</string>
+    <string name="wireguard_issue_unreadable_config">Конфигурация WireGuard не сохранена или не читается. Импортируйте конфигурацию заново</string>
     <string name="wireguard_issue_malformed_allowed_ips">Недопустимые Allowed IPs: %1$s</string>
     <string name="wireguard_issue_fix_first">Сначала исправьте «%1$s»: %2$s</string>
     <string name="wireguard_config_invalid_title">Профиль WireGuard нужно исправить</string>

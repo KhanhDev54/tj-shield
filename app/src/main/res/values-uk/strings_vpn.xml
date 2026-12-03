@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">Інші параметри</string>
     <string name="wireguard_no_peer">(немає вузла)</string>
     <string name="wireguard_issue_no_allowed_ips">Жоден пір не має Allowed IPs, тому нічого не пройде через тунель</string>
+    <string name="wireguard_issue_unreadable_config">Конфігурацію WireGuard не збережено або її неможливо прочитати. Імпортуйте конфігурацію ще раз</string>
     <string name="wireguard_issue_malformed_allowed_ips">Недійсні Allowed IPs: %1$s</string>
     <string name="wireguard_issue_fix_first">Спочатку виправте «%1$s»: %2$s</string>
     <string name="wireguard_config_invalid_title">Профіль WireGuard потрібно виправити</string>

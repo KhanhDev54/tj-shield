@@ -47,6 +47,8 @@ class VpnSessionController(
     companion object {
         private const val RESTART_CLEANUP_DELAY_MS = 1000L
         private const val GO_STOP_TIMEOUT_MS = 300L
+        /** A boot start waits this long for a network, then tries to establish anyway. */
+        internal const val BOOT_NETWORK_WAIT_MS = 2 * 60_000L
     }
 
     val retryManager = VpnRetryManager(maxRetries = 5, maxDelayMs = 60000L)
@@ -80,8 +82,9 @@ class VpnSessionController(
     /** Supervisor-driven start after a network switch or auto-reconnect. */
     fun startFromSupervisor() {
         retryManager.reset()
+        // isReconnecting stays set until the start job reads it to keep the uptime;
+        // the job (or a stop) clears it.
         start()
-        isReconnecting = false
     }
 
     fun onPhysicalNetworkLostChanged(lost: Boolean) {
@@ -115,8 +118,12 @@ class VpnSessionController(
         host.enterForeground()
         network.startNetworkMonitoring()
 
+        val pendingStop = stopJob
         startJob = scope.launch {
             try {
+                // Let a stop that is still tearing down finish first, or its engine.stop()
+                // lands after this session's tunnel has started and kills it.
+                pendingStop?.join()
                 val startupTime = clock()
 
                 setPhase(host.getString(R.string.vpn_phase_loading_filters))
@@ -134,8 +141,12 @@ class VpnSessionController(
                     setPhase(host.getString(R.string.vpn_phase_waiting_network))
                     host.updateNotification()
                     Timber.d("Waiting for network before establishing VPN tunnel...")
-                    network.networkAvailableFlow.first()
-                    Timber.d("Network is now available, proceeding with VPN establishment")
+                    val came = withTimeoutOrNull(BOOT_NETWORK_WAIT_MS) { network.networkAvailableFlow.first() }
+                    if (came == null) {
+                        Timber.w("No network after ${BOOT_NETWORK_WAIT_MS}ms, establishing the tunnel anyway")
+                    } else {
+                        Timber.d("Network is now available, proceeding with VPN establishment")
+                    }
                 }
 
                 setPhase(host.getString(R.string.vpn_phase_establishing))
@@ -225,6 +236,7 @@ class VpnSessionController(
 
     private var startJob: Job? = null
     private var restartJob: Job? = null
+    private var stopJob: Job? = null
 
     fun stop(
         showStoppedNotification: Boolean = true,
@@ -245,7 +257,7 @@ class VpnSessionController(
         network.stopNetworkMonitoring()
         network.stopPeriodicMonitoring()
 
-        scope.launch(ioDispatcher) {
+        stopJob = scope.launch(ioDispatcher) {
             appPrefs.setVpnEnabled(false)
             try {
                 vpnInterface?.close()

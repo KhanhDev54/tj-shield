@@ -68,6 +68,7 @@
     <string name="wireguard_more_options">更多选项</string>
     <string name="wireguard_no_peer">(无对等端)</string>
     <string name="wireguard_issue_no_allowed_ips">没有任何对等端设置 Allowed IPs，因此不会有流量通过隧道</string>
+    <string name="wireguard_issue_unreadable_config">未保存 WireGuard 配置或无法读取。请重新导入配置</string>
     <string name="wireguard_issue_malformed_allowed_ips">无效的 Allowed IPs：%1$s</string>
     <string name="wireguard_issue_fix_first">请先修复“%1$s”：%2$s</string>
     <string name="wireguard_config_invalid_title">WireGuard 配置文件需要修复</string>
