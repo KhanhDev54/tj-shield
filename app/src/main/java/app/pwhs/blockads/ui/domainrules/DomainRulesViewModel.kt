@@ -84,6 +84,13 @@ class DomainRulesViewModel(
         return d.trim()
     }
 
+    /**
+     * [sanitizeDomain], then blank unless the result is a plain domain, so text
+     * with spaces or stray symbols is not saved as a rule. Callers skip blanks.
+     */
+    private fun domainOrBlank(input: String): String =
+        sanitizeDomain(input).takeIf { DomainRuleParser.isDomain(it) }.orEmpty()
+
     private fun toParsedFilterRule(rule: CustomDnsRule): ParsedFilterRule {
         val parts = rule.rule.split(",").map { it.trim() }
         val defaultPolicy = if (rule.ruleType == RuleType.ALLOW) "DIRECT" else "REJECT"
@@ -120,7 +127,7 @@ class DomainRulesViewModel(
 
     fun addWhitelistDomain(domain: String) {
         viewModelScope.launch {
-            val cleanDomain = sanitizeDomain(domain)
+            val cleanDomain = domainOrBlank(domain)
             if (cleanDomain.isNotBlank()) {
                 val exists = whitelistDomainDao.exists(cleanDomain)
                 if (exists == 0) {
@@ -137,7 +144,7 @@ class DomainRulesViewModel(
 
     fun updateWhitelistDomain(oldDomain: WhitelistDomain, newDomain: String) {
         viewModelScope.launch {
-            val clean = sanitizeDomain(newDomain)
+            val clean = domainOrBlank(newDomain)
             if (clean.isNotBlank() && clean != oldDomain.domain.lowercase()) {
                 val exists = whitelistDomainDao.exists(clean)
                 if (exists == 0) {
@@ -173,7 +180,7 @@ class DomainRulesViewModel(
 
     fun addBlocklistDomain(domain: String) {
         viewModelScope.launch {
-            val cleanDomain = sanitizeDomain(domain)
+            val cleanDomain = domainOrBlank(domain)
             if (cleanDomain.isNotBlank()) {
                 val allRules = customDnsRuleDao.getAll()
                 val exists = allRules.any {
@@ -199,7 +206,7 @@ class DomainRulesViewModel(
 
     fun updateBlocklistDomain(oldRule: CustomDnsRule, newDomain: String) {
         viewModelScope.launch {
-            val clean = sanitizeDomain(newDomain)
+            val clean = domainOrBlank(newDomain)
             if (clean.isNotBlank() && clean != oldRule.domain.lowercase()) {
                 val allRules = customDnsRuleDao.getAll()
                 val exists = allRules.any {
@@ -246,7 +253,7 @@ class DomainRulesViewModel(
         viewModelScope.launch {
             if (isAllow) {
                 val existing = whitelistDomainDao.getAllDomains().map { it.lowercase() }.toSet()
-                val newDomains = domains.map { sanitizeDomain(it) }
+                val newDomains = domains.map { domainOrBlank(it) }
                     .filter { it.isNotBlank() && !existing.contains(it) }
                     .distinct()
                 if (newDomains.isNotEmpty()) {
@@ -260,7 +267,7 @@ class DomainRulesViewModel(
                     .filter { it.ruleType == RuleType.BLOCK }
                     .map { it.domain.lowercase() }
                     .toSet()
-                val newDomains = domains.map { sanitizeDomain(it) }
+                val newDomains = domains.map { domainOrBlank(it) }
                     .filter { it.isNotBlank() && !existing.contains(it) }
                     .distinct()
                 if (newDomains.isNotEmpty()) {

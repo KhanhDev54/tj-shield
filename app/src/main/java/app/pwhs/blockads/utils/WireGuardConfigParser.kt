@@ -75,11 +75,13 @@ object WireGuardConfigParser {
         val peers = mutableListOf<PeerBuilder>()
         var currentPeer: PeerBuilder? = null
 
-        for (line in raw.lines()) {
-            val trimmed = line.trim()
+        // A UTF-8 BOM (common in files saved on Windows) would hide the first header.
+        for (line in raw.removePrefix("\uFEFF").lines()) {
+            // Like wg(8), everything after '#' is a comment, also at the end of a line.
+            val trimmed = line.substringBefore('#').trim()
 
             // Skip empty lines and comments
-            if (trimmed.isEmpty() || trimmed.startsWith("#")) continue
+            if (trimmed.isEmpty()) continue
 
             // Check for section headers
             val sectionMatch = sectionRegex.find(trimmed)

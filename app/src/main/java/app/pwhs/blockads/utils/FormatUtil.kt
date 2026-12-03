@@ -5,8 +5,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+// One decimal place is shown, so anything that would print as 1000.0 of a unit
+// moves to the next unit instead (999_999 is "1.0M", not "1000.0K").
 fun formatCount(count: Int): String = when {
-    count >= 1_000_000 -> String.format(Locale.getDefault(), "%.1fM", count / 1_000_000f)
+    count >= 999_950 -> String.format(Locale.getDefault(), "%.1fM", count / 1_000_000f)
     count >= 1_000 -> String.format(Locale.getDefault(), "%.1fK", count / 1_000f)
     else -> count.toString()
 }
@@ -42,7 +44,7 @@ fun startOfDayMillis(): Long = Calendar.getInstance().apply {
 
 fun formatDataSize(kilobytes: Long): String = when {
     kilobytes < 1024 -> "$kilobytes KB"
-    kilobytes < 1024 * 1024 -> String.format(Locale.getDefault(), "%.1f MB", kilobytes / 1024f)
+    kilobytes < 1024 * 1024 - 51 -> String.format(Locale.getDefault(), "%.1f MB", kilobytes / 1024f)
     else -> String.format(Locale.getDefault(), "%.1f GB", kilobytes / (1024f * 1024f))
 }
 
