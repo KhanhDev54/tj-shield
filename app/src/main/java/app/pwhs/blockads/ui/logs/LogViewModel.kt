@@ -66,7 +66,7 @@ class LogViewModel(
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
-    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 1)
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     private val _timeRange = MutableStateFlow(TimeRange.ALL)
@@ -251,7 +251,7 @@ class LogViewModel(
                     filterListRepository.loadCustomRules()
                     _undoEvents.tryEmit(LogUndoEvent.Blocked(cleanDomain))
                 } else {
-                    _events.toast(R.string.rule_added)
+                    _events.toast(R.string.blocklist_domain_already_exists)
                 }
             }
         }

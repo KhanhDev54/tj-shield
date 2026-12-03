@@ -351,7 +351,8 @@ class HomeViewModel(
             _filterLoadFailed.value = false
             try {
                 filterRepo.seedDefaultsIfNeeded()
-                filterRepo.loadAllEnabledFilters()
+                // The repository reports a load failure as a result, not an exception.
+                filterRepo.loadAllEnabledFilters().getOrThrow()
                 _filterLoadFailed.value = false
             } catch (e: Exception) {
                 Timber.e(e)
@@ -368,7 +369,8 @@ class HomeViewModel(
             _filterLoadFailed.value = false
             try {
                 filterRepo.seedDefaultsIfNeeded()
-                filterRepo.loadAllEnabledFilters()
+                // The repository reports a load failure as a result, not an exception.
+                filterRepo.loadAllEnabledFilters().getOrThrow()
                 _filterLoadFailed.value = false
             } catch (e: Exception) {
                 _filterLoadFailed.value = true

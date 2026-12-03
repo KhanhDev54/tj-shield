@@ -138,7 +138,7 @@ class SettingsViewModel(
     val excludeLan: StateFlow<Boolean> = appPrefs.excludeLan
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 1)
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     init {

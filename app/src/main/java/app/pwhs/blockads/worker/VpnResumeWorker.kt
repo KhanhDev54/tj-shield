@@ -28,6 +28,12 @@ class VpnResumeWorker(
                 applicationContext.startService(intent)
             }
             Result.success()
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses a foreground-service start from the background
+            // (ForegroundServiceStartNotAllowedException). Retrying hits the same wall every
+            // time, so stop here; the paused notification still lets the user resume by hand.
+            Timber.e(e, "Failed to resume VPN: start not allowed from the background")
+            Result.failure()
         } catch (e: Exception) {
             Timber.e(e, "Failed to resume VPN")
             Result.retry()

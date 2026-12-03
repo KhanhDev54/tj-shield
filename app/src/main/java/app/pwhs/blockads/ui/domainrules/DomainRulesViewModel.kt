@@ -67,7 +67,7 @@ class DomainRulesViewModel(
         whiteItems + customItems
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 1)
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     private val _undoRemovedRule = MutableSharedFlow<ParsedFilterRule>(extraBufferCapacity = 1)

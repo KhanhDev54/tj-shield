@@ -35,7 +35,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +73,7 @@ class HomeViewModelTest {
     private val repo: FilterListRepository = mockk(relaxed = true) {
         every { domainCountFlow } returns this@HomeViewModelTest.domainCount
         every { domainCount } answers { this@HomeViewModelTest.domainCount.value }
+        coEvery { loadAllEnabledFilters() } returns Result.success(0)
     }
 
     private val filterListDao: FilterListDao = mockk(relaxed = true) {
@@ -262,7 +262,6 @@ class HomeViewModelTest {
         assertFalse(vm.isLoading.value)
     }
 
-    @Ignore("known bug: loadAllEnabledFilters reports failure as Result.failure, which preloadFilter ignores")
     @Test
     fun `a failed load result flags failure`() {
         coEvery { repo.loadAllEnabledFilters() } returns Result.failure(RuntimeException("corrupt trie"))

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import app.pwhs.blockads.data.dao.ConfigDao
@@ -189,6 +190,14 @@ class AdBlockVpnServiceShellTest {
         val work = WorkManager.getInstance(app).getWorkInfosForUniqueWork(VpnResumeWorker.WORK_NAME).get()
         assertEquals(1, work.size)
         awaitTrue(message = "stopSelf") { shadowOf(service).isStoppedBySelf }
+    }
+
+    @Test
+    fun `a manual stop cancels the pending resume from a pause`() {
+        command(AdBlockVpnService.ACTION_PAUSE_1H)
+        command(AdBlockVpnService.ACTION_STOP)
+        val work = WorkManager.getInstance(app).getWorkInfosForUniqueWork(VpnResumeWorker.WORK_NAME).get()
+        assertTrue(work.all { it.state == WorkInfo.State.CANCELLED })
     }
 
     @Test
