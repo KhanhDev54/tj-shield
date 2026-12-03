@@ -13,7 +13,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,7 +49,6 @@ class ResumeWorkersTest {
         assertEquals(RootProxyService.ACTION_START, started.action)
     }
 
-    @Ignore("resume workers start the service even after the user stopped it manually")
     @Test
     fun `vpn resume respects a manual stop`() {
         runBlocking { AppPreferences(h.app).setVpnEnabled(false) }
@@ -58,7 +56,6 @@ class ResumeWorkersTest {
         assertNull(shadowOf(h.app).nextStartedService)
     }
 
-    @Ignore("a refused foreground start (API 31+) returns retry, so WorkManager loops on it")
     @Test
     fun `refused foreground start does not retry forever`() {
         assertNotEquals(Result.retry(), h.run<VpnResumeWorker>(refusingContext))

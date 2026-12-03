@@ -28,7 +28,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -88,7 +87,6 @@ class SettingsBackupTest {
         return Json.parseToJsonElement(file.readText()).jsonObject
     }
 
-    @Ignore("known bug: needs decision on backup scope and format versioning")
     @Test
     fun `export carries the user's DNS and firewall settings`() {
         runBlocking {

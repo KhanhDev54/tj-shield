@@ -21,7 +21,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -236,7 +235,6 @@ class VpnTunnelBuilderTest {
         assertEquals(TunnelResult.Failure, establish())
     }
 
-    @Ignore("an unparseable WireGuard config silently falls back to a direct tunnel instead of refusing")
     @Test
     fun `unparseable wireguard config refuses to connect`() {
         routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
@@ -245,7 +243,6 @@ class VpnTunnelBuilderTest {
         assertTrue(result !is TunnelResult.Success)
     }
 
-    @Ignore("WireGuard mode with no saved config silently builds a direct tunnel instead of refusing")
     @Test
     fun `missing wireguard config refuses to connect`() {
         routingMode = AppPreferences.ROUTING_MODE_WIREGUARD

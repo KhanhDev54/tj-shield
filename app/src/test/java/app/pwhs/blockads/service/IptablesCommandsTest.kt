@@ -3,7 +3,6 @@ package app.pwhs.blockads.service
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class IptablesCommandsTest {
@@ -46,7 +45,6 @@ class IptablesCommandsTest {
         }
     }
 
-    @Ignore("which Private DNS mode to restore (saved value vs system default) needs a decision")
     @Test
     fun `teardown does not overwrite the user's Private DNS mode`() {
         val forced = IptablesManager.teardownCommands().filter { it.startsWith("settings put global private_dns_mode") }

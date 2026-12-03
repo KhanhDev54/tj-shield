@@ -35,7 +35,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -226,7 +225,6 @@ class LogViewModelTest {
         coVerify(exactly = 1) { repo.loadCustomRules() }
     }
 
-    @Ignore("known bug: blocking a domain that is already blocked still toasts 'rule added'")
     @Test
     fun `blocking an already blocked domain does not claim it was added`() = runTest {
         vm.addToCustomBlockRules("ads.example")

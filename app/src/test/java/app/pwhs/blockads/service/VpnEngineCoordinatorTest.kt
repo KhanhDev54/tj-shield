@@ -25,7 +25,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import java.io.File
 import java.net.InetAddress
@@ -172,7 +171,6 @@ class VpnEngineCoordinatorTest {
         verify { adapter.start(tun, "", true, any(), "/c", true, true, any(), any()) }
     }
 
-    @Ignore("WireGuard mode with no usable config starts the direct full-tunnel engine instead of failing closed")
     @Test
     fun `wireguard mode without a config does not start in direct mode`() = runTest {
         routingMode = AppPreferences.ROUTING_MODE_WIREGUARD
@@ -224,7 +222,6 @@ class VpnEngineCoordinatorTest {
         }
     }
 
-    @Ignore("every VPN restart adds another domainCountFlow collector, so one change reloads the tries N times")
     @Test
     fun `restarting the watcher does not stack collectors`() = runTest {
         coordinator.startFilterUpdateWatcher(backgroundScope, adapter)

@@ -8,7 +8,6 @@ import app.pwhs.blockads.utils.SubnetDecomposer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 
 class TunnelPlannerTest {
@@ -161,7 +160,6 @@ class TunnelPlannerTest {
         assertEquals(Cidr("not-an-ip", 32), plan.addresses.first())
     }
 
-    @Ignore("known bug: a malformed WireGuard address is only rejected by the builder, which is retried instead of failing fast")
     @Test
     fun `malformed interface address fails fast at plan time`() {
         val bad = wgConfig.copy(interfaceConfig = wgConfig.interfaceConfig.copy(address = listOf("not-an-ip/xx")))
@@ -183,7 +181,6 @@ class TunnelPlannerTest {
         }
     }
 
-    @Ignore("known bug: WireGuard mode with an unparseable or missing config fails open to a direct tunnel")
     @Test
     fun `unusable wireguard config refuses to build a tunnel`() {
         for (json in listOf(null, "{not json")) {

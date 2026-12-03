@@ -24,7 +24,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -102,7 +101,6 @@ class BrowserViewModelTest {
         }
     }
 
-    @Ignore("Suspected: host:port input without a dot (localhost:8080) is sent to the search engine")
     @Test
     fun `localhost with a port is loaded, not searched`() = runTest {
         assertEquals("http://localhost:8080", resolve("localhost:8080"))
@@ -200,7 +198,6 @@ class BrowserViewModelTest {
         assertFalse(vm.uiState.value.isElementPickerActive)
     }
 
-    @Ignore("the picker bridge is on every page, and the view model saves a rule for whatever domain the page passes")
     @Test
     fun `picked rules are only saved for the page being shown`() = runTest {
         val vm = newVm()

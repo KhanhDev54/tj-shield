@@ -31,7 +31,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 
@@ -96,7 +95,6 @@ class FilterDetailViewModelTest {
         verify { ServiceController.requestRestart(any()) }
     }
 
-    @Ignore("known bug: toggling a filter from its detail screen never reloads the engine")
     @Test
     fun `toggling reloads the filter engine`() = runTest {
         hot()
@@ -199,7 +197,6 @@ class FilterDetailViewModelTest {
         verify { ServiceController.requestRestart(any()) }
     }
 
-    @Ignore("known bug: detail delete skips the binary cleanup in CustomFilterManager and the engine reload")
     @Test
     fun `deleting a custom list cleans up its binaries and reloads the engine`() = runTest {
         hot()

@@ -10,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -121,7 +120,6 @@ class IptablesManagerShellTest {
         assertTrue(IptablesManager.setupRules(context))
     }
 
-    @Ignore("known bug: ip6tables failures are ignored so IPv6 DNS silently bypasses the filter")
     @Test
     fun `setup fails closed when the IPv6 redirect cannot be installed`() {
         failing += IptablesManager.buildIpv6Commands(uid, true, emptyList())

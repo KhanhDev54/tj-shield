@@ -18,7 +18,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.core.context.startKoin
@@ -113,7 +112,6 @@ class AdBlockTileServiceTest {
         assertEquals(AdBlockVpnService.ACTION_START, started()?.action)
     }
 
-    @Ignore("Suspected: a tap during STARTING sends another START instead of cancelling")
     @Test
     fun `tap while starting does not start again`() {
         ServiceStateHack.setVpn(VpnState.STARTING)

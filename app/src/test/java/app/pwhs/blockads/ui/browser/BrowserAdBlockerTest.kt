@@ -13,7 +13,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -72,13 +71,11 @@ class BrowserAdBlockerTest {
         assertFalse(BrowserAdBlocker.shouldBlockNavigation(request("https://example.com/"), null))
     }
 
-    @Ignore("Suspected: ad path patterns are raw substrings, so navigating to an article such as /wiki/Catfish is blocked")
     @Test
     fun `path patterns do not block unrelated top-level pages`() {
         assertFalse(BrowserAdBlocker.shouldBlockNavigation(request("https://en.wikipedia.org/wiki/Catfish"), null))
     }
 
-    @Ignore("Suspected: gambling keywords are raw host substrings, so 'bc.game' blocks abc.gamespot.com")
     @Test
     fun `keywords do not match across unrelated hosts`() {
         assertFalse(blocks("https://abc.gamespot.com/"))
