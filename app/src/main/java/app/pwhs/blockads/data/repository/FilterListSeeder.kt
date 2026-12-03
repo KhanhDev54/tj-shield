@@ -104,7 +104,9 @@ class FilterListSeeder(
         protectedNames: Set<String> = emptySet()
     ) {
         val existingLists = filterListDao.getAllSync()
-        val existingByName = existingLists.associateBy { it.name }
+        // Only built-ins are matched by name; a user's own list that happens to share a
+        // catalog name must not be taken over (its URL and files replaced).
+        val existingByName = existingLists.filter { it.isBuiltIn }.associateBy { it.name }
 
         for (item in incoming) {
             val existing = existingByName[item.name]
@@ -161,7 +163,8 @@ class FilterListSeeder(
         if (allowDelete) {
             val incomingNames = incoming.map { it.name }.toSet()
             val obsolete = existingLists.filter {
-                it.isBuiltIn && it.name !in incomingNames && it.name !in protectedNames
+                // An enabled list is still protecting the user; keep it until they turn it off.
+                it.isBuiltIn && !it.isEnabled && it.name !in incomingNames && it.name !in protectedNames
             }
             for (o in obsolete) {
                 filterListDao.delete(o)

@@ -7,6 +7,7 @@ import app.pwhs.blockads.data.remote.api.CustomFilterException
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.isSuccess
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,6 +42,7 @@ internal class CustomFilterLocalCompiler(
         val tempScriptletsFile = File("${tempBase.absolutePath}.scriptlets")
         val tempModulesFile = File("${tempBase.absolutePath}.modules.json")
 
+        var insertedId = 0L
         try {
             downloadRawFilterUrls(cleanUrls, tempFile)
 
@@ -70,7 +72,7 @@ internal class CustomFilterLocalCompiler(
                 originalUrl = combinedUrl,
                 lastUpdated = System.currentTimeMillis()
             )
-            val insertedId = filterListDao.insert(filterEntity)
+            insertedId = filterListDao.insert(filterEntity)
 
             tempTrieFile.copyTo(File(remoteFilterDir, "$insertedId.trie"), overwrite = true)
             tempBloomFile.copyTo(File(remoteFilterDir, "$insertedId.bloom"), overwrite = true)
@@ -98,6 +100,7 @@ internal class CustomFilterLocalCompiler(
             Result.success(updatedEntity)
         } catch (e: Exception) {
             Timber.e(e, "Local compile failed")
+            if (insertedId > 0) removePartialFilter(insertedId)
             Result.failure(CustomFilterException("Local compile failed: ${e.message}", e))
         } finally {
             tempFile.delete()
@@ -148,11 +151,27 @@ internal class CustomFilterLocalCompiler(
         }
     }
 
+    /** Drops a row and any files written for it when adding a filter fails part way. */
+    internal suspend fun removePartialFilter(id: Long) {
+        runCatching {
+            val dir = File(context.filesDir, REMOTE_FILTERS_DIR)
+            for (ext in listOf("trie", "bloom", "css", "scriptlets", "modules.json")) {
+                File(dir, "$id.$ext").takeIf { it.isFile }?.delete()
+            }
+            filterListDao.getById(id)?.let { filterListDao.delete(it) }
+        }.onFailure { Timber.w(it, "Failed to remove partial filter $id") }
+    }
+
     private suspend fun downloadRawFilterUrls(urls: List<String>, destFile: File) {
         destFile.outputStream().use { output ->
             for (u in urls) {
                 Timber.d("Downloading raw filter: $u")
                 val response = client.get(u)
+                // An error page (404, 5xx) is HTML, not a filter list; compiling it
+                // would save a useless filter.
+                if (!response.status.isSuccess()) {
+                    throw CustomFilterException("Download failed for $u: HTTP ${response.status.value}")
+                }
                 val channel = response.bodyAsChannel()
                 val buffer = ByteArray(8 * 1024)
                 while (!channel.isClosedForRead) {

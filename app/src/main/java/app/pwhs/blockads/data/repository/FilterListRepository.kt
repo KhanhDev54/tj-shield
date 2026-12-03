@@ -438,6 +438,8 @@ class FilterListRepository(
             var completed = 0
 
             var totalCount = 0
+            var failed = 0
+            var lastError: Throwable? = null
 
             for (filter in enabledBuiltIn) {
                 // Force download the binary files from the remote server
@@ -450,6 +452,8 @@ class FilterListRepository(
                     )
                     totalCount += filter.ruleCount
                 } else {
+                    failed++
+                    lastError = result.exceptionOrNull()
                     Timber.e("Failed to force update built-in filter: ${filter.name}")
                 }
                 completed++
@@ -458,7 +462,11 @@ class FilterListRepository(
 
             // Reload into the Go engine
             loadAllEnabledFilters()
-            Result.success(totalCount)
+            if (total > 0 && failed == total) {
+                Result.failure(lastError ?: Exception("Every filter update failed"))
+            } else {
+                Result.success(totalCount)
+            }
         } catch (e: Exception) {
             Timber.e(e, "Failed to force update all enabled filters")
             Result.failure(e)
