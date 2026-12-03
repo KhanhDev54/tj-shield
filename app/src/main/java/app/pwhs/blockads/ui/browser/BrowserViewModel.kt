@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(FlowPreview::class)
 class BrowserViewModel(
@@ -202,8 +203,16 @@ class BrowserViewModel(
                 _uiState.update { it.copy(isElementPickerActive = false) }
             }
             is BrowserUiIntent.ElementRulePicked -> {
+                // The picker bridge is reachable from every page, so only accept a
+                // pick while the user runs the picker, and only for the page shown.
+                val state = _uiState.value
+                val pageDomain = runCatching { Uri.parse(state.displayUrl).host }.getOrNull()
+                    ?.lowercase(Locale.US)?.removePrefix("www.")
+                val cleanDomain = intent.domain.lowercase(Locale.US).removePrefix("www.")
+                if (!state.isElementPickerActive || pageDomain.isNullOrBlank() || cleanDomain != pageDomain) {
+                    return
+                }
                 viewModelScope.launch {
-                    val cleanDomain = intent.domain.removePrefix("www.")
                     elementRuleDao.insert(
                         ElementRule(
                             domain = cleanDomain,
@@ -231,6 +240,8 @@ class BrowserViewModel(
         return when {
             trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
             trimmed.contains(".") && !trimmed.contains(" ") -> "https://$trimmed"
+            // localhost or a LAN host with a port, e.g. localhost:8080 or nas:5000
+            LOCAL_HOST_WITH_PORT.matches(trimmed) || trimmed.equals("localhost", ignoreCase = true) -> "http://$trimmed"
             else -> engine.buildSearchUrl(trimmed)
         }
     }
@@ -295,5 +306,9 @@ class BrowserViewModel(
         if (_uiState.value.isIncognito) {
             CookieManager.getInstance().removeAllCookies(null)
         }
+    }
+
+    private companion object {
+        val LOCAL_HOST_WITH_PORT = Regex("^[A-Za-z0-9-]+:\\d{1,5}(/.*)?$")
     }
 }

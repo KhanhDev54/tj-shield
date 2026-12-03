@@ -82,7 +82,10 @@ class BrowserRuleRepositoryImpl(
             val remotePackage = json.decodeFromString<BrowserRulePackage>(responseText)
             val active = _currentRules.value
 
-            if (remotePackage.version <= active.version && remotePackage.adDomains.size <= active.adDomains.size) {
+            // Only a newer version is applied: getActivePackage() prefers the bundled
+            // package over a cached one with a lower version, so an older package
+            // with more domains would be dropped again on the next start.
+            if (remotePackage.version <= active.version) {
                 Timber.i("Browser rules are already up to date (v%d)", active.version)
                 _updateStatus.value = BrowserRuleUpdateStatus.UpToDate(active.version)
                 return@withContext Result.success(false)
