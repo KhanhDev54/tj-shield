@@ -9,6 +9,7 @@ import app.pwhs.blockads.data.dao.FilterListDao
 import app.pwhs.blockads.data.dao.FirewallRuleDao
 import app.pwhs.blockads.data.dao.WhitelistDomainDao
 import app.pwhs.blockads.data.datastore.AppPreferences
+import app.pwhs.blockads.data.entities.DnsProtocol
 import app.pwhs.blockads.data.entities.ConfigProfile
 import app.pwhs.blockads.data.entities.ConfigProfileBackup
 import app.pwhs.blockads.data.entities.SettingsBackup
@@ -66,6 +67,11 @@ class SettingsBackupManagerTest {
         coEvery { appPrefs.milestoneNotificationsEnabled } returns flowOf(false)
         coEvery { appPrefs.firewallEnabled } returns flowOf(false)
         coEvery { appPrefs.dnsProviderId } returns flowOf("cloudflare")
+        coEvery { appPrefs.dnsProtocol } returns flowOf(DnsProtocol.PLAIN)
+        coEvery { appPrefs.dohUrl } returns flowOf("")
+        coEvery { appPrefs.odohRelayUrl } returns flowOf("")
+        coEvery { appPrefs.dnsResponseType } returns flowOf(AppPreferences.DNS_RESPONSE_CUSTOM_IP)
+        coEvery { firewallRuleDao.getAllSnapshot() } returns emptyList()
         coEvery { whitelistDomainDao.getAll() } returns flowOf(emptyList())
         coEvery { customDnsRuleDao.getAll() } returns emptyList()
         coEvery { filterListDao.getEnabled() } returns emptyList()

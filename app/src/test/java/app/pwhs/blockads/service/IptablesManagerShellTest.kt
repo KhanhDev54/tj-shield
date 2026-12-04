@@ -10,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,6 +34,7 @@ class IptablesManagerShellTest {
     @Before
     fun setUp() {
         IptablesManager.shell = shell
+        IptablesManager.attach(context)
     }
 
     @After
@@ -94,6 +94,7 @@ class IptablesManagerShellTest {
         assertTrue(IptablesManager.setupRules(context, whitelistUids = listOf(10200)))
 
         val expected = listOf(IptablesManager.teardownCommands()) +
+            listOf(listOf("settings get global private_dns_mode")) +
             listOf(listOf("settings put global private_dns_mode off")) +
             IptablesManager.buildIpv4Commands(uid, true, listOf(10200)).map { listOf(it) } +
             IptablesManager.buildIpv6Commands(uid, true, listOf(10200)).map { listOf(it) } +
@@ -116,16 +117,41 @@ class IptablesManagerShellTest {
     }
 
     @Test
-    fun `IPv6 failures are ignored and setup still succeeds`() {
+    fun `without an IPv6 redirect, IPv6 DNS is rejected so lookups fall back to IPv4`() {
         failing += IptablesManager.buildIpv6Commands(uid, true, emptyList())
         assertTrue(IptablesManager.setupRules(context))
+        assertTrue(shell.commands.containsAll(IptablesManager.buildIpv6DnsRejectCommands(uid, emptyList())))
     }
 
-    @Ignore("known bug: ip6tables failures are ignored so IPv6 DNS silently bypasses the filter")
     @Test
-    fun `setup fails closed when the IPv6 redirect cannot be installed`() {
+    fun `setup fails closed when IPv6 DNS can be neither redirected nor rejected`() {
         failing += IptablesManager.buildIpv6Commands(uid, true, emptyList())
+        failing += IptablesManager.buildIpv6DnsRejectCommands(uid, emptyList())
         assertFalse(IptablesManager.setupRules(context))
+    }
+
+    @Test
+    fun `the IPv6 reject fallback is not used when the redirect works`() {
+        assertTrue(IptablesManager.setupRules(context))
+        assertTrue(shell.commands.none { "BLOCKADS_DNS6" in it && " -A " in it })
+    }
+
+    @Test
+    fun `teardown puts back the Private DNS mode the user had before setup`() {
+        shell.respond = { cmd ->
+            when {
+                cmd == "settings get global private_dns_mode" -> FakeResult(out = listOf("hostname"))
+                cmd.startsWith("iptables -t nat -L OUTPUT") -> FakeResult(out = listOf("BLOCKADS_DNS"))
+                else -> FakeResult()
+            }
+        }
+        IptablesManager.setupRules(context)
+        IptablesManager.teardownRules()
+        assertEquals("settings put global private_dns_mode hostname", shell.batches.last().last())
+
+        // Once restored, a later teardown leaves the setting alone.
+        IptablesManager.teardownRules()
+        assertEquals(IptablesManager.teardownCommands(), shell.batches.last())
     }
 
     @Test

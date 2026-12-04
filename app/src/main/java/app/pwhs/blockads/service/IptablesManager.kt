@@ -22,7 +22,19 @@ object IptablesManager {
 
     private const val CHAIN = "BLOCKADS_DNS"
     private const val CHAIN_FILTER = "BLOCKADS_DOT"
+    private const val CHAIN_V6_REJECT = "BLOCKADS_DNS6"
     private const val LOCAL_DNS_PORT = 15353
+    private const val PRIVATE_DNS_STATE_FILE = "private_dns_mode_before_root"
+    private val PRIVATE_DNS_MODES = setOf("off", "opportunistic", "hostname")
+
+    /** Where the user's Private DNS mode is kept while root mode has it switched off. */
+    @Volatile
+    private var stateDir: java.io.File? = null
+
+    /** Lets teardown restore the user's Private DNS mode even in a process that never ran setup. */
+    fun attach(context: Context) {
+        stateDir = context.applicationContext.filesDir
+    }
 
     @Volatile
     internal var shell: RootShell = LibsuRootShell
@@ -79,11 +91,14 @@ object IptablesManager {
         blockDoT: Boolean = true,
         whitelistUids: Collection<Int> = emptyList()
     ): Boolean {
+        attach(context)
         val uid = context.applicationInfo.uid
         Timber.d("Setting up iptables rules for UID=$uid, blockDoT=$blockDoT, whitelistUids=$whitelistUids")
 
-        // Always teardown first (idempotent)
+        // Always teardown first (idempotent). It also restores a Private DNS mode left
+        // saved by a session that never tore down, so the value read next is the user's.
         teardownRules()
+        savePrivateDnsMode(shell.exec("settings get global private_dns_mode").out.firstOrNull()?.trim())
 
         // ══════════════════════════════════════════════════════════════
         // Step 0: Disable Android Private DNS so system uses port 53
@@ -122,10 +137,28 @@ object IptablesManager {
         // ══════════════════════════════════════════════════════════════
         val ipv6Commands = buildIpv6Commands(uid, blockDoT, whitelistUids)
 
+        var ipv6RedirectOk = true
         for (cmd in ipv6Commands) {
             val result = shell.exec(cmd)
             if (!result.isSuccess) {
-                Timber.w("IPv6 ip6tables cmd FAILED (ignoring): [$cmd] err=${result.err}")
+                Timber.w("IPv6 ip6tables cmd FAILED: [$cmd] err=${result.err}")
+                if (" -t nat " in cmd) ipv6RedirectOk = false
+            }
+        }
+
+        // Without the IPv6 redirect, DNS over IPv6 would skip the filter entirely. Reject it
+        // instead so resolvers fall back to IPv4, which is redirected.
+        var ipv6Covered = ipv6RedirectOk
+        if (!ipv6RedirectOk) {
+            ipv6Covered = buildIpv6DnsRejectCommands(uid, whitelistUids).all { cmd ->
+                shell.exec(cmd).isSuccess.also { ok ->
+                    if (!ok) Timber.e("IPv6 DNS reject cmd FAILED: [$cmd]")
+                }
+            }
+            if (ipv6Covered) {
+                Timber.w("ip6tables nat unavailable; IPv6 DNS is rejected so lookups fall back to IPv4")
+            } else {
+                Timber.e("IPv6 DNS can be neither redirected nor blocked; refusing to start")
             }
         }
 
@@ -137,7 +170,7 @@ object IptablesManager {
             Timber.e("iptables rules NOT active after setup — root may have been denied")
         }
 
-        return ipv4Success && verified
+        return ipv4Success && ipv6Covered && verified
     }
 
     /**
@@ -145,10 +178,40 @@ object IptablesManager {
      * Safe to call multiple times. Uses 2>/dev/null to suppress errors.
      */
     fun teardownRules(): Boolean {
-        val commands = teardownCommands()
+        val savedMode = readSavedPrivateDnsMode()
+        val commands = teardownCommands(restorePrivateDnsMode = savedMode)
         shell.exec(*commands.toTypedArray())
-        Timber.d("iptables teardown done, Private DNS restored")
+        if (savedMode != null) clearSavedPrivateDnsMode()
+        Timber.d("iptables teardown done, Private DNS restored to ${savedMode ?: "(unchanged)"}")
         return true
+    }
+
+    private fun stateFile(): java.io.File? = stateDir?.let { java.io.File(it, PRIVATE_DNS_STATE_FILE) }
+
+    private fun savePrivateDnsMode(current: String?) {
+        // Android treats an unset mode as opportunistic.
+        val mode = current?.takeIf { it in PRIVATE_DNS_MODES } ?: "opportunistic"
+        runCatching { stateFile()?.writeText(mode) }
+            .onFailure { Timber.w(it, "Could not save the Private DNS mode") }
+    }
+
+    private fun readSavedPrivateDnsMode(): String? =
+        runCatching { stateFile()?.takeIf { it.exists() }?.readText()?.trim() }
+            .getOrNull()?.takeIf { it in PRIVATE_DNS_MODES }
+
+    private fun clearSavedPrivateDnsMode() {
+        runCatching { stateFile()?.delete() }
+    }
+
+    internal fun buildIpv6DnsRejectCommands(uid: Int, whitelistUids: Collection<Int>): List<String> = buildList {
+        add("ip6tables -t filter -N $CHAIN_V6_REJECT 2>/dev/null || true")
+        add("ip6tables -t filter -A $CHAIN_V6_REJECT -m owner --uid-owner $uid -j RETURN")
+        for (wUid in whitelistUids) {
+            add("ip6tables -t filter -A $CHAIN_V6_REJECT -m owner --uid-owner $wUid -j RETURN")
+        }
+        add("ip6tables -t filter -A $CHAIN_V6_REJECT -p udp --dport 53 -j REJECT")
+        add("ip6tables -t filter -A $CHAIN_V6_REJECT -p tcp --dport 53 -j REJECT")
+        add("ip6tables -t filter -A OUTPUT -j $CHAIN_V6_REJECT")
     }
 
     internal fun buildIpv4Commands(uid: Int, blockDoT: Boolean, whitelistUids: Collection<Int>): List<String> = buildList {
@@ -200,7 +263,11 @@ object IptablesManager {
         }
     }
 
-    internal fun teardownCommands(): List<String> = listOf(
+    /**
+     * @param restorePrivateDnsMode the user's mode saved at setup; null leaves the setting
+     *        alone rather than forcing a mode the user never chose.
+     */
+    internal fun teardownCommands(restorePrivateDnsMode: String? = null): List<String> = listOf(
         // IPv4 nat chain
         "iptables -t nat -D OUTPUT -j $CHAIN 2>/dev/null",
         "iptables -t nat -F $CHAIN 2>/dev/null",
@@ -217,8 +284,13 @@ object IptablesManager {
         "ip6tables -t filter -D OUTPUT -j $CHAIN_FILTER 2>/dev/null",
         "ip6tables -t filter -F $CHAIN_FILTER 2>/dev/null",
         "ip6tables -t filter -X $CHAIN_FILTER 2>/dev/null",
-        // Restore Android Private DNS to automatic mode
-        "settings put global private_dns_mode opportunistic",
+        // IPv6 DNS reject chain (used when ip6tables nat is unavailable)
+        "ip6tables -t filter -D OUTPUT -j $CHAIN_V6_REJECT 2>/dev/null",
+        "ip6tables -t filter -F $CHAIN_V6_REJECT 2>/dev/null",
+        "ip6tables -t filter -X $CHAIN_V6_REJECT 2>/dev/null",
+    ) + listOfNotNull(
+        // Put back the Private DNS mode the user had before root mode switched it off
+        restorePrivateDnsMode?.let { "settings put global private_dns_mode $it" },
     )
 
     /**

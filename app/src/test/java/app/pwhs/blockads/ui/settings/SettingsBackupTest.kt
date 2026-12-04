@@ -9,6 +9,7 @@ import app.pwhs.blockads.data.AppDatabase
 import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.DnsProtocol
 import app.pwhs.blockads.data.entities.FirewallRule
+import app.pwhs.blockads.data.entities.SettingsBackup
 import app.pwhs.blockads.ui.event.UiEvent
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -28,7 +29,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -88,7 +88,6 @@ class SettingsBackupTest {
         return Json.parseToJsonElement(file.readText()).jsonObject
     }
 
-    @Ignore("known bug: needs decision on backup scope and format versioning")
     @Test
     fun `export carries the user's DNS and firewall settings`() {
         runBlocking {
@@ -110,6 +109,34 @@ class SettingsBackupTest {
             if (pkgs?.contains("com.paused.app") != true) add("disabled firewall rule")
         }
         assertEquals("settings missing from the backup", emptyList<String>(), gaps)
+    }
+
+    @Test
+    fun `export is versioned and import restores DNS and disabled firewall rules`() {
+        runBlocking {
+            prefs.setDnsProtocol(DnsProtocol.DOH)
+            prefs.setDohUrl("https://dns.example/dns-query")
+            db.firewallRuleDao().insert(FirewallRule(packageName = "com.paused.app", isEnabled = false))
+        }
+        val file = tempFolder.newFile("roundtrip.json")
+        awaitEvent { vm.exportSettings(Uri.fromFile(file)) }
+        assertEquals(
+            SettingsBackup.CURRENT_VERSION,
+            Json.parseToJsonElement(file.readText()).jsonObject["version"]?.jsonPrimitive?.content?.toInt(),
+        )
+
+        runBlocking {
+            prefs.setDnsProtocol(DnsProtocol.PLAIN)
+            prefs.setDohUrl("https://other.example/dns-query")
+            db.firewallRuleDao().deleteByPackageName("com.paused.app")
+        }
+        awaitEvent { vm.importSettings(Uri.fromFile(file)) }
+
+        runBlocking {
+            assertEquals(DnsProtocol.DOH, prefs.dnsProtocol.first())
+            assertEquals("https://dns.example/dns-query", prefs.dohUrl.first())
+            assertEquals(false, db.firewallRuleDao().getByPackageName("com.paused.app")?.isEnabled)
+        }
     }
 
 }
