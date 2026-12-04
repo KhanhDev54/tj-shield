@@ -145,7 +145,8 @@ class RootProxyServiceShellTest {
         startRunning()
         command(RootProxyService.ACTION_STOP)
         assertEquals(VpnState.STOPPED, RootProxyService.state.value)
-        assertEquals(IptablesManager.teardownCommands(), shell.batches.last())
+        // Setup saved the mode it read (unset reads as opportunistic) and teardown puts it back.
+        assertEquals(IptablesManager.teardownCommands("opportunistic"), shell.batches.last())
         verify { engine.stop() }
         assertEquals(0L, RootProxyService.startTimestamp)
         assertTrue(shadowOf(controller.get()).isStoppedBySelf)
@@ -184,7 +185,8 @@ class RootProxyServiceShellTest {
     fun `task removal does not leave a RUNNING state without rules`() {
         startRunning()
         controller.get().onTaskRemoved(null)
-        assertEquals(IptablesManager.teardownCommands(), shell.batches.last())
+        // Setup saved the mode it read (unset reads as opportunistic) and teardown puts it back.
+        assertEquals(IptablesManager.teardownCommands("opportunistic"), shell.batches.last())
         assertTrue(RootProxyService.state.value != VpnState.RUNNING)
     }
 }

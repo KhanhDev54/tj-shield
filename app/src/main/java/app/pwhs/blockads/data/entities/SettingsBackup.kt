@@ -3,6 +3,12 @@ package app.pwhs.blockads.data.entities
 import app.pwhs.blockads.data.datastore.AppPreferences
 import kotlinx.serialization.Serializable
 
+/**
+ * Backup file format. [version] says what a file carries:
+ * 1 = flat settings, 2 = config profiles, 3 = profiles plus the DNS settings and every
+ * firewall rule (disabled ones too). Readers ignore unknown keys, so older apps can still
+ * open newer files; fields added later must be optional.
+ */
 @Serializable
 data class SettingsBackup(
     val version: Int = 1,
@@ -25,8 +31,16 @@ data class SettingsBackup(
     val whitelistedApps: List<String> = emptyList(),
     val customRules: List<String> = emptyList(),
     val firewallRules: List<FirewallRuleBackup> = emptyList(),
-    val configProfiles: List<ConfigProfileBackup> = emptyList()
-)
+    val configProfiles: List<ConfigProfileBackup> = emptyList(),
+    // Since version 3
+    val dnsProtocol: String? = null,
+    val dohUrl: String? = null,
+    val odohRelayUrl: String? = null,
+) {
+    companion object {
+        const val CURRENT_VERSION = 3
+    }
+}
 
 @Serializable
 data class ConfigProfileBackup(

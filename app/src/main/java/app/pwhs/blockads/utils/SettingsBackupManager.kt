@@ -11,6 +11,7 @@ import app.pwhs.blockads.data.datastore.AppPreferences
 import app.pwhs.blockads.data.entities.ConfigProfile
 import app.pwhs.blockads.data.entities.ConfigProfileBackup
 import app.pwhs.blockads.data.entities.CustomDnsRule
+import app.pwhs.blockads.data.entities.DnsProtocol
 import app.pwhs.blockads.data.entities.FilterList
 import app.pwhs.blockads.data.entities.FilterListBackup
 import app.pwhs.blockads.data.entities.FirewallRule
@@ -104,8 +105,14 @@ class SettingsBackupManager(
         }
 
         val backup = SettingsBackup(
-            version = 2,
-            configProfiles = configProfiles
+            version = SettingsBackup.CURRENT_VERSION,
+            configProfiles = configProfiles,
+            // The profile text carries neither the DNS transport nor disabled firewall rules.
+            dnsProtocol = appPrefs.dnsProtocol.first().name,
+            dohUrl = appPrefs.dohUrl.first(),
+            odohRelayUrl = appPrefs.odohRelayUrl.first(),
+            dnsResponseType = appPrefs.dnsResponseType.first(),
+            firewallRules = firewallRuleDao.getAllSnapshot().map { it.toBackup() },
         )
 
         context.contentResolver.openOutputStream(uri)?.use { out ->
@@ -204,10 +211,57 @@ class SettingsBackupManager(
             }
         }
 
-        // 3. Reload repository in-memory caches
+        // 3. Version 3 adds the DNS settings and every firewall rule
+        if (backup.version >= 3) {
+            restoreDnsAndFirewall(backup)
+        }
+
+        // 4. Reload repository in-memory caches
         filterRepo.loadWhitelist()
         filterRepo.loadCustomRules()
     }
+
+    private suspend fun restoreDnsAndFirewall(backup: SettingsBackup) {
+        backup.dnsProtocol
+            ?.let { name -> DnsProtocol.values().firstOrNull { it.name == name } }
+            ?.let { appPrefs.setDnsProtocol(it) }
+        backup.dohUrl?.let { appPrefs.setDohUrl(it) }
+        backup.odohRelayUrl?.let { appPrefs.setOdohRelayUrl(it) }
+        appPrefs.setDnsResponseType(backup.dnsResponseType)
+
+        for (r in backup.firewallRules) {
+            val existing = firewallRuleDao.getByPackageName(r.packageName)
+            if (existing == null) {
+                firewallRuleDao.insert(r.toRule())
+            } else {
+                firewallRuleDao.update(r.toRule().copy(id = existing.id))
+            }
+        }
+    }
+
+    private fun FirewallRule.toBackup() = FirewallRuleBackup(
+        packageName = packageName,
+        blockWifi = blockWifi,
+        blockMobileData = blockMobileData,
+        scheduleEnabled = scheduleEnabled,
+        scheduleStartHour = scheduleStartHour,
+        scheduleStartMinute = scheduleStartMinute,
+        scheduleEndHour = scheduleEndHour,
+        scheduleEndMinute = scheduleEndMinute,
+        isEnabled = isEnabled,
+    )
+
+    private fun FirewallRuleBackup.toRule() = FirewallRule(
+        packageName = packageName,
+        blockWifi = blockWifi,
+        blockMobileData = blockMobileData,
+        scheduleEnabled = scheduleEnabled,
+        scheduleStartHour = scheduleStartHour,
+        scheduleStartMinute = scheduleStartMinute,
+        scheduleEndHour = scheduleEndHour,
+        scheduleEndMinute = scheduleEndMinute,
+        isEnabled = isEnabled,
+    )
 
     private suspend fun restoreLegacySettings(backup: SettingsBackup) {
         appPrefs.setUpstreamDns(backup.upstreamDns)

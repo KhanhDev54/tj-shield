@@ -167,6 +167,7 @@ class RootProxyService : Service() {
             isGameUnblocked = gameModeState::isUnblocked,
             onGameAdBlocked = gameModeNotifier::onAdBlocked,
         )
+        IptablesManager.attach(this)
         Timber.d("RootProxyService created")
     }
 
