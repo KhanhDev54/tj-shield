@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertNotNull
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -12,7 +11,6 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class TaskerReceiverManifestTest {
 
-    @Ignore("guarding TaskerReceiver with a permission breaks existing Tasker setups; needs a product decision")
     @Test
     fun `exported Tasker receiver requires a permission`() {
         val context = ApplicationProvider.getApplicationContext<Context>()

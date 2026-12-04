@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">điều khiển bảo vệ TJ Shield</string>
+    <string name="permission_automation_control_desc">Cho phép ứng dụng bật hoặc tắt chặn quảng cáo của TJ Shield, dành cho ứng dụng tự động hóa như Tasker.</string>
+</resources>

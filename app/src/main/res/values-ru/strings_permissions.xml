@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">управлять защитой TJ Shield</string>
+    <string name="permission_automation_control_desc">Позволяет приложению включать или выключать блокировку рекламы TJ Shield, для приложений автоматизации, таких как Tasker.</string>
+</resources>
