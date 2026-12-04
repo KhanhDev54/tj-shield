@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">TJ Shield korumasını denetle</string>
+    <string name="permission_automation_control_desc">Uygulamanın TJ Shield reklam engellemesini başlatmasına veya durdurmasına izin verir; Tasker gibi otomasyon uygulamaları içindir.</string>
+</resources>

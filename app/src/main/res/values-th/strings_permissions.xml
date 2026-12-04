@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">ควบคุมการป้องกันของ TJ Shield</string>
+    <string name="permission_automation_control_desc">อนุญาตให้แอปเริ่มหรือหยุดการบล็อกโฆษณาของ TJ Shield สำหรับแอปอัตโนมัติเช่น Tasker</string>
+</resources>

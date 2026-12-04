@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">controllare la protezione di TJ Shield</string>
+    <string name="permission_automation_control_desc">Consente all\'app di avviare o fermare il blocco degli annunci di TJ Shield, per app di automazione come Tasker.</string>
+</resources>

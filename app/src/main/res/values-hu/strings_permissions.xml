@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">a TJ Shield védelmének vezérlése</string>
+    <string name="permission_automation_control_desc">Lehetővé teszi, hogy az alkalmazás elindítsa vagy leállítsa a TJ Shield reklámblokkolását, automatizáló alkalmazásokhoz, például a Taskerhez.</string>
+</resources>

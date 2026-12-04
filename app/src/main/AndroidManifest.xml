@@ -26,6 +26,13 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!-- Only apps the user has granted this to can start or stop protection via TaskerReceiver. -->
+    <permission
+        android:name="${applicationId}.permission.AUTOMATION_CONTROL"
+        android:description="@string/permission_automation_control_desc"
+        android:label="@string/permission_automation_control_label"
+        android:protectionLevel="dangerous" />
+
     <application
         android:name=".BlockAdsApplication"
         android:allowBackup="true"
@@ -152,7 +159,8 @@
         <!-- Tasker / Automation integration -->
         <receiver
             android:name=".receiver.TaskerReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="${applicationId}.permission.AUTOMATION_CONTROL">
             <intent-filter>
                 <action android:name="app.pwhs.blockads.TASKER_START" />
                 <action android:name="app.pwhs.blockads.TASKER_STOP" />

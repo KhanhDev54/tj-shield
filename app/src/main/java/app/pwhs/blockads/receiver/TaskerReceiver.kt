@@ -10,6 +10,9 @@ import timber.log.Timber
  * Receiver designed for automation apps like Tasker and MacroDroid.
  * Allows starting and stopping the Adblocker via broadcast intents.
  *
+ * The sender must hold `<applicationId>.permission.AUTOMATION_CONTROL` (a dangerous
+ * permission the user grants), so an arbitrary app can no longer switch protection off.
+ *
  * Actions:
  * - app.pwhs.blockads.TASKER_START
  * - app.pwhs.blockads.TASKER_STOP

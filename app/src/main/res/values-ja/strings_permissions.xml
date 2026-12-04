@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">TJ Shield の保護を操作</string>
+    <string name="permission_automation_control_desc">Tasker などの自動化アプリが TJ Shield の広告ブロックを開始・停止できるようにします。</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_automation_control_label">控制 TJ Shield 防护</string>
+    <string name="permission_automation_control_desc">允许应用开启或停止 TJ Shield 的广告拦截，供 Tasker 等自动化应用使用。</string>
+</resources>
