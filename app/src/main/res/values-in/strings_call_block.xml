@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Blokir panggilan</string>
+    <string name="call_block_settings_desc">Blokir panggilan spam berdasarkan nomor, awalan, atau pola</string>
+    <string name="call_block_unsupported">Blokir panggilan memerlukan Android 10 atau lebih baru.</string>
+    <string name="call_block_role_title">Biarkan TJ Shield menyaring panggilan</string>
+    <string name="call_block_role_desc">Android akan meminta Anda memilih TJ Shield sebagai aplikasi penyaring panggilan. Sebelum itu tidak ada panggilan yang diblokir.</string>
+    <string name="call_block_role_button">Pilih TJ Shield</string>
+    <string name="call_block_enable_title">Blokir panggilan</string>
+    <string name="call_block_enable_desc">Tolak panggilan masuk yang cocok dengan aturan Anda. Kontak selalu berdering.</string>
+    <string name="call_block_unknown_title">Blokir nomor yang tidak ada di kontak</string>
+    <string name="call_block_unknown_desc">Juga memblokir nomor tersembunyi. Kontak dan nomor di Selalu izinkan tetap berdering.</string>
+    <string name="call_block_contacts_hint">Izinkan akses kontak agar TJ Shield dapat memastikan penelepon bukan kontak sebelum memblokir.</string>
+    <string name="call_block_contacts_button">Izinkan akses kontak</string>
+    <string name="call_block_rules_header">Aturan blokir</string>
+    <string name="call_block_rules_desc">Hanya aturan Anda sendiri yang dipakai, tanpa daftar nomor dari luar.</string>
+    <string name="call_block_rules_empty">Belum ada aturan blokir.</string>
+    <string name="call_block_allow_header">Selalu izinkan</string>
+    <string name="call_block_allow_desc">Nomor ini tetap berdering meskipun cocok dengan aturan blokir.</string>
+    <string name="call_block_allow_empty">Belum ada nomor.</string>
+    <string name="call_block_add">Tambah</string>
+    <string name="call_block_dialog_title_block">Blokir nomor</string>
+    <string name="call_block_dialog_title_allow">Selalu izinkan</string>
+    <string name="call_block_dialog_label">Nomor atau pola</string>
+    <string name="call_block_dialog_hint_block">024* memblokir semua nomor yang diawali 024. Setiap * tambahan mewakili satu digit: 0909****** memblokir nomor 10 digit yang diawali 0909. Atau ketik satu nomor lengkap. +84 dan 0 dianggap sama. Sisakan minimal 3 digit tetap di awal.</string>
+    <string name="call_block_dialog_hint_allow">Ketik nomor lengkap, atau awalan seperti 1900*. +84 dan 0 dianggap sama.</string>
+    <string name="call_block_type_exact">Nomor</string>
+    <string name="call_block_type_prefix">Diawali</string>
+    <string name="call_block_type_pattern">Pola</string>
+    <string name="call_block_delete_rule">Hapus aturan</string>
+    <string name="call_block_log_header">Panggilan diblokir</string>
+    <string name="call_block_log_desc">Panggilan yang ditolak TJ Shield. Ketuk Izinkan untuk meloloskan nomor.</string>
+    <string name="call_block_log_empty">Belum ada panggilan yang diblokir.</string>
+    <string name="call_block_log_clear">Hapus</string>
+    <string name="call_block_log_allow">Izinkan</string>
+    <string name="call_block_log_allowed">Diizinkan</string>
+    <string name="call_block_reason_rule">Aturan %1$s</string>
+    <string name="call_block_reason_unknown">Tidak ada di kontak</string>
+    <string name="call_block_reason_hidden">Nomor tersembunyi</string>
+    <string name="call_block_rule_added">Ditambahkan %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s akan selalu berdering</string>
+    <string name="call_block_error_empty">Ketik nomor atau pola.</string>
+    <string name="call_block_error_invalid">Gunakan hanya digit, +, x, dan *.</string>
+    <string name="call_block_error_too_few">Sisakan minimal 3 digit tetap di awal, mis. 024*.</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">חסימת שיחות</string>
+    <string name="call_block_settings_desc">חסימת שיחות ספאם לפי מספר, קידומת או תבנית</string>
+    <string name="call_block_unsupported">חסימת שיחות דורשת Android 10 ומעלה.</string>
+    <string name="call_block_role_title">לאפשר ל-TJ Shield לסנן שיחות</string>
+    <string name="call_block_role_desc">Android יבקש ממך לבחור ב-TJ Shield כאפליקציה לסינון שיחות. עד אז שום שיחה לא נחסמת.</string>
+    <string name="call_block_role_button">בחירה ב-TJ Shield</string>
+    <string name="call_block_enable_title">חסימת שיחות</string>
+    <string name="call_block_enable_desc">דחיית שיחות נכנסות שתואמות לכללים שלך. אנשי קשר תמיד מצלצלים.</string>
+    <string name="call_block_unknown_title">חסימת מספרים שאינם באנשי הקשר</string>
+    <string name="call_block_unknown_desc">חוסם גם מספרים חסויים. אנשי קשר ומספרים ברשימת «תמיד לאפשר» עדיין מצלצלים.</string>
+    <string name="call_block_contacts_hint">אפשר גישה לאנשי הקשר כדי ש-TJ Shield יוודא שהמתקשר אינו איש קשר לפני החסימה.</string>
+    <string name="call_block_contacts_button">אפשר גישה לאנשי הקשר</string>
+    <string name="call_block_rules_header">כללי חסימה</string>
+    <string name="call_block_rules_desc">משתמשים רק בכללים שלך, בלי רשימת מספרים חיצונית.</string>
+    <string name="call_block_rules_empty">אין עדיין כללי חסימה.</string>
+    <string name="call_block_allow_header">תמיד לאפשר</string>
+    <string name="call_block_allow_desc">המספרים האלה מצלצלים גם אם כלל חסימה תואם.</string>
+    <string name="call_block_allow_empty">אין עדיין מספרים.</string>
+    <string name="call_block_add">הוספה</string>
+    <string name="call_block_dialog_title_block">חסימת מספרים</string>
+    <string name="call_block_dialog_title_allow">תמיד לאפשר</string>
+    <string name="call_block_dialog_label">מספר או תבנית</string>
+    <string name="call_block_dialog_hint_block">024* חוסם כל מספר שמתחיל ב-024. כל * נוספת היא ספרה אחת: 0909****** חוסם מספרים בני 10 ספרות שמתחילים ב-0909. או הקלד מספר מלא. +84 ו-0 נחשבים זהים. השאר לפחות 3 ספרות קבועות בהתחלה.</string>
+    <string name="call_block_dialog_hint_allow">הקלד מספר מלא או קידומת כמו 1900*. +84 ו-0 נחשבים זהים.</string>
+    <string name="call_block_type_exact">מספר</string>
+    <string name="call_block_type_prefix">מתחיל ב-</string>
+    <string name="call_block_type_pattern">תבנית</string>
+    <string name="call_block_delete_rule">מחיקת כלל</string>
+    <string name="call_block_log_header">שיחות שנחסמו</string>
+    <string name="call_block_log_desc">שיחות ש-TJ Shield דחה. הקש «לאפשר» כדי להעביר מספר.</string>
+    <string name="call_block_log_empty">אין עדיין שיחות חסומות.</string>
+    <string name="call_block_log_clear">ניקוי</string>
+    <string name="call_block_log_allow">לאפשר</string>
+    <string name="call_block_log_allowed">מותר</string>
+    <string name="call_block_reason_rule">כלל %1$s</string>
+    <string name="call_block_reason_unknown">לא באנשי הקשר</string>
+    <string name="call_block_reason_hidden">מספר חסוי</string>
+    <string name="call_block_rule_added">נוסף %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s תמיד יצלצל</string>
+    <string name="call_block_error_empty">הקלד מספר או תבנית.</string>
+    <string name="call_block_error_invalid">השתמש רק בספרות, +, x ו-*.</string>
+    <string name="call_block_error_too_few">השאר לפחות 3 ספרות קבועות בהתחלה, למשל 024*.</string>
+</resources>

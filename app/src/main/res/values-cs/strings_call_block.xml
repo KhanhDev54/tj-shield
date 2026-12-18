@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Blokování hovorů</string>
+    <string name="call_block_settings_desc">Blokujte spamové hovory podle čísla, předvolby nebo vzoru</string>
+    <string name="call_block_unsupported">Blokování hovorů vyžaduje Android 10 nebo novější.</string>
+    <string name="call_block_role_title">Nechat TJ Shield filtrovat hovory</string>
+    <string name="call_block_role_desc">Android vás požádá o výběr TJ Shield jako aplikace pro filtrování hovorů. Do té doby se žádné hovory neblokují.</string>
+    <string name="call_block_role_button">Vybrat TJ Shield</string>
+    <string name="call_block_enable_title">Blokovat hovory</string>
+    <string name="call_block_enable_desc">Odmítat příchozí hovory, které odpovídají vašim pravidlům. Kontakty vždy zvoní.</string>
+    <string name="call_block_unknown_title">Blokovat čísla mimo kontakty</string>
+    <string name="call_block_unknown_desc">Blokuje i skrytá čísla. Kontakty a čísla v sekci Vždy povolit stále zvoní.</string>
+    <string name="call_block_contacts_hint">Povolte přístup ke kontaktům, aby TJ Shield mohl před blokováním ověřit, že volající není kontakt.</string>
+    <string name="call_block_contacts_button">Povolit přístup ke kontaktům</string>
+    <string name="call_block_rules_header">Pravidla blokování</string>
+    <string name="call_block_rules_desc">Používají se jen vaše vlastní pravidla, žádný externí seznam čísel.</string>
+    <string name="call_block_rules_empty">Zatím žádná pravidla blokování.</string>
+    <string name="call_block_allow_header">Vždy povolit</string>
+    <string name="call_block_allow_desc">Tato čísla zvoní, i když odpovídá pravidlo blokování.</string>
+    <string name="call_block_allow_empty">Zatím žádná čísla.</string>
+    <string name="call_block_add">Přidat</string>
+    <string name="call_block_dialog_title_block">Blokovat čísla</string>
+    <string name="call_block_dialog_title_allow">Vždy povolit</string>
+    <string name="call_block_dialog_label">Číslo nebo vzor</string>
+    <string name="call_block_dialog_hint_block">024* blokuje každé číslo začínající na 024. Každá další * znamená jednu číslici: 0909****** blokuje 10místná čísla začínající na 0909. Nebo zadejte celé číslo. +84 a 0 se berou jako stejné. Na začátku ponechte aspoň 3 pevné číslice.</string>
+    <string name="call_block_dialog_hint_allow">Zadejte celé číslo nebo předvolbu jako 1900*. +84 a 0 se berou jako stejné.</string>
+    <string name="call_block_type_exact">Číslo</string>
+    <string name="call_block_type_prefix">Začíná na</string>
+    <string name="call_block_type_pattern">Vzor</string>
+    <string name="call_block_delete_rule">Smazat pravidlo</string>
+    <string name="call_block_log_header">Blokované hovory</string>
+    <string name="call_block_log_desc">Hovory, které TJ Shield odmítl. Klepnutím na Povolit číslo propustíte.</string>
+    <string name="call_block_log_empty">Zatím žádné blokované hovory.</string>
+    <string name="call_block_log_clear">Vymazat</string>
+    <string name="call_block_log_allow">Povolit</string>
+    <string name="call_block_log_allowed">Povoleno</string>
+    <string name="call_block_reason_rule">Pravidlo %1$s</string>
+    <string name="call_block_reason_unknown">Není v kontaktech</string>
+    <string name="call_block_reason_hidden">Skryté číslo</string>
+    <string name="call_block_rule_added">Přidáno %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s bude vždy zvonit</string>
+    <string name="call_block_error_empty">Zadejte číslo nebo vzor.</string>
+    <string name="call_block_error_invalid">Používejte jen číslice, +, x a *.</string>
+    <string name="call_block_error_too_few">Na začátku ponechte aspoň 3 pevné číslice, např. 024*.</string>
+</resources>

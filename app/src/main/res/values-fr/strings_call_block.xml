@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Blocage d\'appels</string>
+    <string name="call_block_settings_desc">Bloquer les appels indésirables par numéro, préfixe ou motif</string>
+    <string name="call_block_unsupported">Le blocage d\'appels nécessite Android 10 ou plus récent.</string>
+    <string name="call_block_role_title">Laisser TJ Shield filtrer les appels</string>
+    <string name="call_block_role_desc">Android vous demandera de choisir TJ Shield comme application de filtrage d\'appels. D\'ici là, aucun appel n\'est bloqué.</string>
+    <string name="call_block_role_button">Choisir TJ Shield</string>
+    <string name="call_block_enable_title">Bloquer les appels</string>
+    <string name="call_block_enable_desc">Rejeter les appels entrants qui correspondent à vos règles. Les contacts sonnent toujours.</string>
+    <string name="call_block_unknown_title">Bloquer les numéros absents des contacts</string>
+    <string name="call_block_unknown_desc">Bloque aussi les numéros masqués. Les contacts et les numéros de Toujours autoriser sonnent toujours.</string>
+    <string name="call_block_contacts_hint">Autorisez l\'accès aux contacts pour que TJ Shield vérifie que l\'appelant n\'est pas un contact avant de bloquer.</string>
+    <string name="call_block_contacts_button">Autoriser l\'accès aux contacts</string>
+    <string name="call_block_rules_header">Règles de blocage</string>
+    <string name="call_block_rules_desc">Seules vos propres règles sont utilisées, sans liste de numéros externe.</string>
+    <string name="call_block_rules_empty">Aucune règle de blocage.</string>
+    <string name="call_block_allow_header">Toujours autoriser</string>
+    <string name="call_block_allow_desc">Ces numéros sonnent même si une règle de blocage correspond.</string>
+    <string name="call_block_allow_empty">Aucun numéro pour l\'instant.</string>
+    <string name="call_block_add">Ajouter</string>
+    <string name="call_block_dialog_title_block">Bloquer des numéros</string>
+    <string name="call_block_dialog_title_allow">Toujours autoriser</string>
+    <string name="call_block_dialog_label">Numéro ou motif</string>
+    <string name="call_block_dialog_hint_block">024* bloque tous les numéros commençant par 024. Chaque * supplémentaire vaut un chiffre : 0909****** bloque les numéros à 10 chiffres commençant par 0909. Ou saisissez un numéro complet. +84 et 0 sont équivalents. Gardez au moins 3 chiffres fixes au début.</string>
+    <string name="call_block_dialog_hint_allow">Saisissez un numéro complet ou un préfixe comme 1900*. +84 et 0 sont équivalents.</string>
+    <string name="call_block_type_exact">Numéro</string>
+    <string name="call_block_type_prefix">Commence par</string>
+    <string name="call_block_type_pattern">Motif</string>
+    <string name="call_block_delete_rule">Supprimer la règle</string>
+    <string name="call_block_log_header">Appels bloqués</string>
+    <string name="call_block_log_desc">Appels rejetés par TJ Shield. Appuyez sur Autoriser pour laisser passer un numéro.</string>
+    <string name="call_block_log_empty">Aucun appel bloqué.</string>
+    <string name="call_block_log_clear">Effacer</string>
+    <string name="call_block_log_allow">Autoriser</string>
+    <string name="call_block_log_allowed">Autorisé</string>
+    <string name="call_block_reason_rule">Règle %1$s</string>
+    <string name="call_block_reason_unknown">Absent des contacts</string>
+    <string name="call_block_reason_hidden">Numéro masqué</string>
+    <string name="call_block_rule_added">%1$s ajouté (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s sonnera toujours</string>
+    <string name="call_block_error_empty">Saisissez un numéro ou un motif.</string>
+    <string name="call_block_error_invalid">Utilisez uniquement des chiffres, +, x et *.</string>
+    <string name="call_block_error_too_few">Gardez au moins 3 chiffres fixes au début, ex. 024*.</string>
+</resources>

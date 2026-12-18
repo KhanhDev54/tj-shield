@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Arama engelleme</string>
+    <string name="call_block_settings_desc">Spam aramaları numara, ön ek veya kalıba göre engelle</string>
+    <string name="call_block_unsupported">Arama engelleme için Android 10 veya üstü gerekir.</string>
+    <string name="call_block_role_title">TJ Shield aramaları filtrelesin</string>
+    <string name="call_block_role_desc">Android, TJ Shield\'ı arama filtreleme uygulaması olarak seçmenizi isteyecek. O zamana kadar hiçbir arama engellenmez.</string>
+    <string name="call_block_role_button">TJ Shield\'ı seç</string>
+    <string name="call_block_enable_title">Aramaları engelle</string>
+    <string name="call_block_enable_desc">Kurallarınıza uyan gelen aramaları reddet. Kişiler her zaman çalar.</string>
+    <string name="call_block_unknown_title">Kişilerde olmayan numaraları engelle</string>
+    <string name="call_block_unknown_desc">Gizli numaraları da engeller. Kişiler ve Her zaman izin ver altındaki numaralar yine çalar.</string>
+    <string name="call_block_contacts_hint">TJ Shield\'ın engellemeden önce arayanın kişi olmadığını doğrulaması için kişilere erişime izin verin.</string>
+    <string name="call_block_contacts_button">Kişilere erişime izin ver</string>
+    <string name="call_block_rules_header">Engelleme kuralları</string>
+    <string name="call_block_rules_desc">Yalnızca kendi kurallarınız kullanılır, dış numara listesi yok.</string>
+    <string name="call_block_rules_empty">Henüz engelleme kuralı yok.</string>
+    <string name="call_block_allow_header">Her zaman izin ver</string>
+    <string name="call_block_allow_desc">Bu numaralar bir engelleme kuralına uysa bile çalar.</string>
+    <string name="call_block_allow_empty">Henüz numara yok.</string>
+    <string name="call_block_add">Ekle</string>
+    <string name="call_block_dialog_title_block">Numaraları engelle</string>
+    <string name="call_block_dialog_title_allow">Her zaman izin ver</string>
+    <string name="call_block_dialog_label">Numara veya kalıp</string>
+    <string name="call_block_dialog_hint_block">024*, 024 ile başlayan tüm numaraları engeller. Her ek * bir rakam yerine geçer: 0909******, 0909 ile başlayan 10 haneli numaraları engeller. Ya da tam bir numara yazın. +84 ve 0 aynı sayılır. Başta en az 3 sabit rakam bırakın.</string>
+    <string name="call_block_dialog_hint_allow">Tam bir numara veya 1900* gibi bir ön ek yazın. +84 ve 0 aynı sayılır.</string>
+    <string name="call_block_type_exact">Numara</string>
+    <string name="call_block_type_prefix">Şununla başlar</string>
+    <string name="call_block_type_pattern">Kalıp</string>
+    <string name="call_block_delete_rule">Kuralı sil</string>
+    <string name="call_block_log_header">Engellenen aramalar</string>
+    <string name="call_block_log_desc">TJ Shield\'ın reddettiği aramalar. Bir numaraya izin vermek için İzin ver\'e dokunun.</string>
+    <string name="call_block_log_empty">Henüz engellenen arama yok.</string>
+    <string name="call_block_log_clear">Temizle</string>
+    <string name="call_block_log_allow">İzin ver</string>
+    <string name="call_block_log_allowed">İzin verildi</string>
+    <string name="call_block_reason_rule">Kural %1$s</string>
+    <string name="call_block_reason_unknown">Kişilerde yok</string>
+    <string name="call_block_reason_hidden">Gizli numara</string>
+    <string name="call_block_rule_added">%1$s eklendi (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s her zaman çalacak</string>
+    <string name="call_block_error_empty">Bir numara veya kalıp yazın.</string>
+    <string name="call_block_error_invalid">Yalnızca rakam, +, x ve * kullanın.</string>
+    <string name="call_block_error_too_few">Başta en az 3 sabit rakam bırakın, ör. 024*.</string>
+</resources>

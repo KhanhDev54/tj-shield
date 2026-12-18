@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">บล็อกสายเรียกเข้า</string>
+    <string name="call_block_settings_desc">บล็อกสายสแปมตามหมายเลข คำนำหน้า หรือรูปแบบ</string>
+    <string name="call_block_unsupported">การบล็อกสายต้องใช้ Android 10 ขึ้นไป</string>
+    <string name="call_block_role_title">ให้ TJ Shield คัดกรองสาย</string>
+    <string name="call_block_role_desc">Android จะขอให้คุณเลือก TJ Shield เป็นแอปคัดกรองสาย ก่อนหน้านั้นจะไม่มีการบล็อกสายใด</string>
+    <string name="call_block_role_button">เลือก TJ Shield</string>
+    <string name="call_block_enable_title">บล็อกสาย</string>
+    <string name="call_block_enable_desc">ปฏิเสธสายเรียกเข้าที่ตรงกับกฎของคุณ รายชื่อติดต่อจะดังเสมอ</string>
+    <string name="call_block_unknown_title">บล็อกหมายเลขที่ไม่อยู่ในรายชื่อติดต่อ</string>
+    <string name="call_block_unknown_desc">บล็อกหมายเลขที่ซ่อนด้วย รายชื่อติดต่อและหมายเลขในอนุญาตเสมอยังคงดัง</string>
+    <string name="call_block_contacts_hint">อนุญาตให้เข้าถึงรายชื่อติดต่อเพื่อให้ TJ Shield ตรวจสอบว่าผู้โทรไม่ใช่รายชื่อติดต่อก่อนบล็อก</string>
+    <string name="call_block_contacts_button">อนุญาตให้เข้าถึงรายชื่อติดต่อ</string>
+    <string name="call_block_rules_header">กฎการบล็อก</string>
+    <string name="call_block_rules_desc">ใช้เฉพาะกฎของคุณเอง ไม่มีรายการหมายเลขจากภายนอก</string>
+    <string name="call_block_rules_empty">ยังไม่มีกฎการบล็อก</string>
+    <string name="call_block_allow_header">อนุญาตเสมอ</string>
+    <string name="call_block_allow_desc">หมายเลขเหล่านี้จะดังแม้ตรงกับกฎการบล็อก</string>
+    <string name="call_block_allow_empty">ยังไม่มีหมายเลข</string>
+    <string name="call_block_add">เพิ่ม</string>
+    <string name="call_block_dialog_title_block">บล็อกหมายเลข</string>
+    <string name="call_block_dialog_title_allow">อนุญาตเสมอ</string>
+    <string name="call_block_dialog_label">หมายเลขหรือรูปแบบ</string>
+    <string name="call_block_dialog_hint_block">024* บล็อกทุกหมายเลขที่ขึ้นต้นด้วย 024 เครื่องหมาย * ที่เพิ่มแต่ละตัวแทนตัวเลขหนึ่งหลัก: 0909****** บล็อกหมายเลข 10 หลักที่ขึ้นต้นด้วย 0909 หรือพิมพ์หมายเลขเต็ม +84 และ 0 ถือว่าเหมือนกัน เว้นตัวเลขคงที่อย่างน้อย 3 หลักไว้ด้านหน้า</string>
+    <string name="call_block_dialog_hint_allow">พิมพ์หมายเลขเต็ม หรือคำนำหน้าเช่น 1900* +84 และ 0 ถือว่าเหมือนกัน</string>
+    <string name="call_block_type_exact">หมายเลข</string>
+    <string name="call_block_type_prefix">ขึ้นต้นด้วย</string>
+    <string name="call_block_type_pattern">รูปแบบ</string>
+    <string name="call_block_delete_rule">ลบกฎ</string>
+    <string name="call_block_log_header">สายที่ถูกบล็อก</string>
+    <string name="call_block_log_desc">สายที่ TJ Shield ปฏิเสธ แตะอนุญาตเพื่อให้หมายเลขผ่าน</string>
+    <string name="call_block_log_empty">ยังไม่มีสายที่ถูกบล็อก</string>
+    <string name="call_block_log_clear">ล้าง</string>
+    <string name="call_block_log_allow">อนุญาต</string>
+    <string name="call_block_log_allowed">อนุญาตแล้ว</string>
+    <string name="call_block_reason_rule">กฎ %1$s</string>
+    <string name="call_block_reason_unknown">ไม่อยู่ในรายชื่อติดต่อ</string>
+    <string name="call_block_reason_hidden">หมายเลขที่ซ่อน</string>
+    <string name="call_block_rule_added">เพิ่ม %1$s แล้ว (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s จะดังเสมอ</string>
+    <string name="call_block_error_empty">พิมพ์หมายเลขหรือรูปแบบ</string>
+    <string name="call_block_error_invalid">ใช้เฉพาะตัวเลข, +, x และ *</string>
+    <string name="call_block_error_too_few">เว้นตัวเลขคงที่อย่างน้อย 3 หลักไว้ด้านหน้า เช่น 024*</string>
+</resources>

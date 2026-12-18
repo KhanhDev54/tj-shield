@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Chặn cuộc gọi</string>
+    <string name="call_block_settings_desc">Chặn cuộc gọi rác theo số, đầu số hoặc mẫu</string>
+    <string name="call_block_unsupported">Chặn cuộc gọi cần Android 10 trở lên.</string>
+    <string name="call_block_role_title">Cho TJ Shield lọc cuộc gọi</string>
+    <string name="call_block_role_desc">Android sẽ hỏi bạn chọn TJ Shield làm ứng dụng lọc cuộc gọi. Chưa chọn thì không cuộc gọi nào bị chặn.</string>
+    <string name="call_block_role_button">Chọn TJ Shield</string>
+    <string name="call_block_enable_title">Chặn cuộc gọi</string>
+    <string name="call_block_enable_desc">Từ chối cuộc gọi đến khớp với quy tắc của bạn. Số trong danh bạ luôn được đổ chuông.</string>
+    <string name="call_block_unknown_title">Chặn số không có trong danh bạ</string>
+    <string name="call_block_unknown_desc">Chặn cả số ẩn. Số trong danh bạ và số trong mục Luôn cho qua vẫn đổ chuông.</string>
+    <string name="call_block_contacts_hint">Cho phép truy cập danh bạ để TJ Shield kiểm tra lại người gọi không có trong danh bạ trước khi chặn.</string>
+    <string name="call_block_contacts_button">Cho phép truy cập danh bạ</string>
+    <string name="call_block_rules_header">Quy tắc chặn</string>
+    <string name="call_block_rules_desc">Chỉ dùng quy tắc do bạn thêm. Không dùng danh sách số từ bên ngoài.</string>
+    <string name="call_block_rules_empty">Chưa có quy tắc chặn nào.</string>
+    <string name="call_block_allow_header">Luôn cho qua</string>
+    <string name="call_block_allow_desc">Các số này vẫn đổ chuông kể cả khi trùng quy tắc chặn.</string>
+    <string name="call_block_allow_empty">Chưa có số nào.</string>
+    <string name="call_block_add">Thêm</string>
+    <string name="call_block_dialog_title_block">Chặn số</string>
+    <string name="call_block_dialog_title_allow">Luôn cho qua</string>
+    <string name="call_block_dialog_label">Số hoặc mẫu</string>
+    <string name="call_block_dialog_hint_block">024* chặn mọi số bắt đầu bằng 024. Mỗi dấu * thêm vào là một chữ số: 0909****** chặn số 10 chữ số bắt đầu bằng 0909. Hoặc nhập đủ một số. +84 và 0 được coi như nhau. Giữ cố định ít nhất 3 số đầu.</string>
+    <string name="call_block_dialog_hint_allow">Nhập đủ một số, hoặc một đầu số như 1900*. +84 và 0 được coi như nhau.</string>
+    <string name="call_block_type_exact">Số</string>
+    <string name="call_block_type_prefix">Bắt đầu bằng</string>
+    <string name="call_block_type_pattern">Mẫu</string>
+    <string name="call_block_delete_rule">Xóa quy tắc</string>
+    <string name="call_block_log_header">Cuộc gọi đã chặn</string>
+    <string name="call_block_log_desc">Các cuộc gọi TJ Shield đã từ chối. Bấm Cho qua để mở chặn một số.</string>
+    <string name="call_block_log_empty">Chưa chặn cuộc gọi nào.</string>
+    <string name="call_block_log_clear">Xóa</string>
+    <string name="call_block_log_allow">Cho qua</string>
+    <string name="call_block_log_allowed">Đã cho qua</string>
+    <string name="call_block_reason_rule">Quy tắc %1$s</string>
+    <string name="call_block_reason_unknown">Không có trong danh bạ</string>
+    <string name="call_block_reason_hidden">Số ẩn</string>
+    <string name="call_block_rule_added">Đã thêm %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s sẽ luôn được đổ chuông</string>
+    <string name="call_block_error_empty">Hãy nhập một số hoặc một mẫu.</string>
+    <string name="call_block_error_invalid">Chỉ dùng chữ số, +, x và *.</string>
+    <string name="call_block_error_too_few">Giữ cố định ít nhất 3 số đầu, ví dụ 024*.</string>
+</resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhoneDisabled
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ fun ApplicationsSection(
     onNavigateToAppManagement: () -> Unit,
     onNavigateToTrustedNetworks: () -> Unit = {},
     onNavigateToGameMode: () -> Unit = {},
+    onNavigateToCallBlock: () -> Unit = {},
     excludeLan: Boolean = true,
     onSetExcludeLan: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
@@ -69,7 +71,18 @@ fun ApplicationsSection(
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
-                // 5. Exclude LAN Traffic (Split Kill Switch)
+                // 5. Call blocking
+                SettingItem(
+                    icon = Icons.Filled.PhoneDisabled,
+                    iconTint = Color(0xFFDC2626),
+                    title = stringResource(R.string.call_block_title),
+                    desc = stringResource(R.string.call_block_settings_desc),
+                    onClick = onNavigateToCallBlock
+                )
+
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+
+                // 6. Exclude LAN Traffic (Split Kill Switch)
                 SettingsToggleItem(
                     iconPainter = painterResource(R.drawable.ic_settings_exclude_lan),
                     iconTint = Color(0xFF059669),

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Hívásletiltás</string>
+    <string name="call_block_settings_desc">Spamhívások letiltása szám, előtag vagy minta alapján</string>
+    <string name="call_block_unsupported">A hívásletiltáshoz Android 10 vagy újabb szükséges.</string>
+    <string name="call_block_role_title">Hívásszűrés a TJ Shielddel</string>
+    <string name="call_block_role_desc">Az Android megkéri, hogy válassza a TJ Shieldet hívásszűrő alkalmazásnak. Addig egyetlen hívás sincs letiltva.</string>
+    <string name="call_block_role_button">TJ Shield kiválasztása</string>
+    <string name="call_block_enable_title">Hívások letiltása</string>
+    <string name="call_block_enable_desc">A szabályainak megfelelő bejövő hívások elutasítása. A névjegyek mindig kicsengenek.</string>
+    <string name="call_block_unknown_title">A névjegyek között nem szereplő számok letiltása</string>
+    <string name="call_block_unknown_desc">A rejtett számokat is letiltja. A névjegyek és a Mindig engedélyezett számok továbbra is kicsengenek.</string>
+    <string name="call_block_contacts_hint">Engedélyezze a névjegyekhez való hozzáférést, hogy a TJ Shield letiltás előtt ellenőrizhesse, hogy a hívó nem névjegy.</string>
+    <string name="call_block_contacts_button">Hozzáférés a névjegyekhez</string>
+    <string name="call_block_rules_header">Letiltási szabályok</string>
+    <string name="call_block_rules_desc">Csak a saját szabályai érvényesek, külső számlista nincs.</string>
+    <string name="call_block_rules_empty">Még nincs letiltási szabály.</string>
+    <string name="call_block_allow_header">Mindig engedélyezett</string>
+    <string name="call_block_allow_desc">Ezek a számok akkor is kicsengenek, ha egy letiltási szabály illeszkedik.</string>
+    <string name="call_block_allow_empty">Még nincs szám.</string>
+    <string name="call_block_add">Hozzáadás</string>
+    <string name="call_block_dialog_title_block">Számok letiltása</string>
+    <string name="call_block_dialog_title_allow">Mindig engedélyezett</string>
+    <string name="call_block_dialog_label">Szám vagy minta</string>
+    <string name="call_block_dialog_hint_block">A 024* minden 024-gyel kezdődő számot letilt. Minden további * egy számjegyet jelent: a 0909****** a 0909-cel kezdődő 10 jegyű számokat tiltja le. Vagy írjon be egy teljes számot. A +84 és a 0 azonosnak számít. Az elején legalább 3 rögzített számjegy kell.</string>
+    <string name="call_block_dialog_hint_allow">Írjon be egy teljes számot vagy egy előtagot, pl. 1900*. A +84 és a 0 azonosnak számít.</string>
+    <string name="call_block_type_exact">Szám</string>
+    <string name="call_block_type_prefix">Ezzel kezdődik</string>
+    <string name="call_block_type_pattern">Minta</string>
+    <string name="call_block_delete_rule">Szabály törlése</string>
+    <string name="call_block_log_header">Letiltott hívások</string>
+    <string name="call_block_log_desc">A TJ Shield által elutasított hívások. Koppintson az Engedélyezés gombra egy szám átengedéséhez.</string>
+    <string name="call_block_log_empty">Még nincs letiltott hívás.</string>
+    <string name="call_block_log_clear">Törlés</string>
+    <string name="call_block_log_allow">Engedélyezés</string>
+    <string name="call_block_log_allowed">Engedélyezve</string>
+    <string name="call_block_reason_rule">%1$s szabály</string>
+    <string name="call_block_reason_unknown">Nincs a névjegyek között</string>
+    <string name="call_block_reason_hidden">Rejtett szám</string>
+    <string name="call_block_rule_added">Hozzáadva: %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s mindig ki fog csengeni</string>
+    <string name="call_block_error_empty">Írjon be egy számot vagy mintát.</string>
+    <string name="call_block_error_invalid">Csak számjegyet, +, x és * jelet használjon.</string>
+    <string name="call_block_error_too_few">Az elején legalább 3 rögzített számjegy kell, pl. 024*.</string>
+</resources>

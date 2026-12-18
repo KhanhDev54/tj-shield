@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">着信ブロック</string>
+    <string name="call_block_settings_desc">番号・プレフィックス・パターンで迷惑電話をブロック</string>
+    <string name="call_block_unsupported">着信ブロックには Android 10 以降が必要です。</string>
+    <string name="call_block_role_title">TJ Shield に着信を選別させる</string>
+    <string name="call_block_role_desc">Android から TJ Shield を通話スクリーニングアプリに選ぶよう求められます。それまでは着信はブロックされません。</string>
+    <string name="call_block_role_button">TJ Shield を選択</string>
+    <string name="call_block_enable_title">着信をブロック</string>
+    <string name="call_block_enable_desc">ルールに一致する着信を拒否します。連絡先からの着信は常に鳴ります。</string>
+    <string name="call_block_unknown_title">連絡先にない番号をブロック</string>
+    <string name="call_block_unknown_desc">非通知もブロックします。連絡先と「常に許可」の番号は引き続き鳴ります。</string>
+    <string name="call_block_contacts_hint">ブロック前に発信者が連絡先でないことを確認できるよう、連絡先へのアクセスを許可してください。</string>
+    <string name="call_block_contacts_button">連絡先へのアクセスを許可</string>
+    <string name="call_block_rules_header">ブロックルール</string>
+    <string name="call_block_rules_desc">使うのは自分で追加したルールだけです。外部の番号リストは使いません。</string>
+    <string name="call_block_rules_empty">ブロックルールはまだありません。</string>
+    <string name="call_block_allow_header">常に許可</string>
+    <string name="call_block_allow_desc">ブロックルールに一致してもこれらの番号は鳴ります。</string>
+    <string name="call_block_allow_empty">番号はまだありません。</string>
+    <string name="call_block_add">追加</string>
+    <string name="call_block_dialog_title_block">番号をブロック</string>
+    <string name="call_block_dialog_title_allow">常に許可</string>
+    <string name="call_block_dialog_label">番号またはパターン</string>
+    <string name="call_block_dialog_hint_block">024* は 024 で始まるすべての番号をブロックします。追加の * は 1 桁を表します: 0909****** は 0909 で始まる 10 桁の番号をブロックします。番号を 1 つ丸ごと入力することもできます。+84 と 0 は同じ扱いです。先頭に 3 桁以上の固定数字を残してください。</string>
+    <string name="call_block_dialog_hint_allow">番号全体、または 1900* のようなプレフィックスを入力します。+84 と 0 は同じ扱いです。</string>
+    <string name="call_block_type_exact">番号</string>
+    <string name="call_block_type_prefix">前方一致</string>
+    <string name="call_block_type_pattern">パターン</string>
+    <string name="call_block_delete_rule">ルールを削除</string>
+    <string name="call_block_log_header">ブロックした着信</string>
+    <string name="call_block_log_desc">TJ Shield が拒否した着信です。「許可」をタップすると番号を通します。</string>
+    <string name="call_block_log_empty">ブロックした着信はまだありません。</string>
+    <string name="call_block_log_clear">消去</string>
+    <string name="call_block_log_allow">許可</string>
+    <string name="call_block_log_allowed">許可済み</string>
+    <string name="call_block_reason_rule">ルール %1$s</string>
+    <string name="call_block_reason_unknown">連絡先にない</string>
+    <string name="call_block_reason_hidden">非通知</string>
+    <string name="call_block_rule_added">%1$s を追加しました (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s は常に鳴ります</string>
+    <string name="call_block_error_empty">番号またはパターンを入力してください。</string>
+    <string name="call_block_error_invalid">数字、+、x、* のみ使用できます。</string>
+    <string name="call_block_error_too_few">先頭に 3 桁以上の固定数字を残してください (例: 024*)。</string>
+</resources>

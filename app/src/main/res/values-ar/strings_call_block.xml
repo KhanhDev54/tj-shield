@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">حظر المكالمات</string>
+    <string name="call_block_settings_desc">حظر المكالمات المزعجة حسب الرقم أو البادئة أو النمط</string>
+    <string name="call_block_unsupported">يتطلب حظر المكالمات Android 10 أو أحدث.</string>
+    <string name="call_block_role_title">السماح لـ TJ Shield بفحص المكالمات</string>
+    <string name="call_block_role_desc">سيطلب منك Android اختيار TJ Shield كتطبيق لفحص المكالمات. حتى ذلك الحين لن يتم حظر أي مكالمة.</string>
+    <string name="call_block_role_button">اختيار TJ Shield</string>
+    <string name="call_block_enable_title">حظر المكالمات</string>
+    <string name="call_block_enable_desc">رفض المكالمات الواردة التي تطابق قواعدك. جهات الاتصال ترن دائمًا.</string>
+    <string name="call_block_unknown_title">حظر الأرقام غير الموجودة في جهات الاتصال</string>
+    <string name="call_block_unknown_desc">يحظر أيضًا الأرقام المخفية. جهات الاتصال والأرقام في «السماح دائمًا» ترن كالمعتاد.</string>
+    <string name="call_block_contacts_hint">اسمح بالوصول إلى جهات الاتصال ليتحقق TJ Shield من أن المتصل ليس من جهات الاتصال قبل الحظر.</string>
+    <string name="call_block_contacts_button">السماح بالوصول إلى جهات الاتصال</string>
+    <string name="call_block_rules_header">قواعد الحظر</string>
+    <string name="call_block_rules_desc">تُستخدم قواعدك فقط، بدون قائمة أرقام خارجية.</string>
+    <string name="call_block_rules_empty">لا توجد قواعد حظر بعد.</string>
+    <string name="call_block_allow_header">السماح دائمًا</string>
+    <string name="call_block_allow_desc">هذه الأرقام ترن حتى لو طابقتها قاعدة حظر.</string>
+    <string name="call_block_allow_empty">لا توجد أرقام بعد.</string>
+    <string name="call_block_add">إضافة</string>
+    <string name="call_block_dialog_title_block">حظر أرقام</string>
+    <string name="call_block_dialog_title_allow">السماح دائمًا</string>
+    <string name="call_block_dialog_label">رقم أو نمط</string>
+    <string name="call_block_dialog_hint_block">024* يحظر كل رقم يبدأ بـ 024. كل * إضافية تمثل رقمًا واحدًا: 0909****** يحظر الأرقام المكونة من 10 أرقام التي تبدأ بـ 0909. أو اكتب رقمًا كاملًا. +84 و0 متماثلان. اترك 3 أرقام ثابتة على الأقل في البداية.</string>
+    <string name="call_block_dialog_hint_allow">اكتب رقمًا كاملًا أو بادئة مثل 1900*. +84 و0 متماثلان.</string>
+    <string name="call_block_type_exact">رقم</string>
+    <string name="call_block_type_prefix">يبدأ بـ</string>
+    <string name="call_block_type_pattern">نمط</string>
+    <string name="call_block_delete_rule">حذف القاعدة</string>
+    <string name="call_block_log_header">المكالمات المحظورة</string>
+    <string name="call_block_log_desc">المكالمات التي رفضها TJ Shield. انقر «سماح» لتمرير رقم.</string>
+    <string name="call_block_log_empty">لا توجد مكالمات محظورة بعد.</string>
+    <string name="call_block_log_clear">مسح</string>
+    <string name="call_block_log_allow">سماح</string>
+    <string name="call_block_log_allowed">مسموح</string>
+    <string name="call_block_reason_rule">القاعدة %1$s</string>
+    <string name="call_block_reason_unknown">ليس في جهات الاتصال</string>
+    <string name="call_block_reason_hidden">رقم مخفي</string>
+    <string name="call_block_rule_added">تمت إضافة %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">سيرن %1$s دائمًا</string>
+    <string name="call_block_error_empty">اكتب رقمًا أو نمطًا.</string>
+    <string name="call_block_error_invalid">استخدم الأرقام و+ وx و* فقط.</string>
+    <string name="call_block_error_too_few">اترك 3 أرقام ثابتة على الأقل في البداية، مثل 024*.</string>
+</resources>

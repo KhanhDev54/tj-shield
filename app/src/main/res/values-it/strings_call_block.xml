@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Blocco chiamate</string>
+    <string name="call_block_settings_desc">Blocca le chiamate spam per numero, prefisso o schema</string>
+    <string name="call_block_unsupported">Il blocco chiamate richiede Android 10 o successivo.</string>
+    <string name="call_block_role_title">Lascia che TJ Shield filtri le chiamate</string>
+    <string name="call_block_role_desc">Android ti chiederà di scegliere TJ Shield come app di filtro chiamate. Fino ad allora nessuna chiamata viene bloccata.</string>
+    <string name="call_block_role_button">Scegli TJ Shield</string>
+    <string name="call_block_enable_title">Blocca chiamate</string>
+    <string name="call_block_enable_desc">Rifiuta le chiamate in arrivo che corrispondono alle tue regole. I contatti squillano sempre.</string>
+    <string name="call_block_unknown_title">Blocca i numeri non in rubrica</string>
+    <string name="call_block_unknown_desc">Blocca anche i numeri nascosti. I contatti e i numeri in Consenti sempre squillano comunque.</string>
+    <string name="call_block_contacts_hint">Consenti l\'accesso ai contatti così TJ Shield può verificare che chi chiama non sia un contatto prima di bloccare.</string>
+    <string name="call_block_contacts_button">Consenti accesso ai contatti</string>
+    <string name="call_block_rules_header">Regole di blocco</string>
+    <string name="call_block_rules_desc">Vengono usate solo le tue regole, nessun elenco di numeri esterno.</string>
+    <string name="call_block_rules_empty">Nessuna regola di blocco.</string>
+    <string name="call_block_allow_header">Consenti sempre</string>
+    <string name="call_block_allow_desc">Questi numeri squillano anche se corrisponde una regola di blocco.</string>
+    <string name="call_block_allow_empty">Nessun numero.</string>
+    <string name="call_block_add">Aggiungi</string>
+    <string name="call_block_dialog_title_block">Blocca numeri</string>
+    <string name="call_block_dialog_title_allow">Consenti sempre</string>
+    <string name="call_block_dialog_label">Numero o schema</string>
+    <string name="call_block_dialog_hint_block">024* blocca ogni numero che inizia con 024. Ogni * in più vale una cifra: 0909****** blocca i numeri di 10 cifre che iniziano con 0909. Oppure scrivi un numero completo. +84 e 0 sono equivalenti. Mantieni almeno 3 cifre fisse all\'inizio.</string>
+    <string name="call_block_dialog_hint_allow">Scrivi un numero completo o un prefisso come 1900*. +84 e 0 sono equivalenti.</string>
+    <string name="call_block_type_exact">Numero</string>
+    <string name="call_block_type_prefix">Inizia con</string>
+    <string name="call_block_type_pattern">Schema</string>
+    <string name="call_block_delete_rule">Elimina regola</string>
+    <string name="call_block_log_header">Chiamate bloccate</string>
+    <string name="call_block_log_desc">Chiamate rifiutate da TJ Shield. Tocca Consenti per far passare un numero.</string>
+    <string name="call_block_log_empty">Nessuna chiamata bloccata.</string>
+    <string name="call_block_log_clear">Cancella</string>
+    <string name="call_block_log_allow">Consenti</string>
+    <string name="call_block_log_allowed">Consentito</string>
+    <string name="call_block_reason_rule">Regola %1$s</string>
+    <string name="call_block_reason_unknown">Non in rubrica</string>
+    <string name="call_block_reason_hidden">Numero nascosto</string>
+    <string name="call_block_rule_added">Aggiunto %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s squillerà sempre</string>
+    <string name="call_block_error_empty">Scrivi un numero o uno schema.</string>
+    <string name="call_block_error_invalid">Usa solo cifre, +, x e *.</string>
+    <string name="call_block_error_too_few">Mantieni almeno 3 cifre fisse all\'inizio, es. 024*.</string>
+</resources>
