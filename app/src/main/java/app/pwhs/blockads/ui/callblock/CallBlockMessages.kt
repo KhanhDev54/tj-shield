@@ -13,7 +13,7 @@ internal object CallBlockMessages {
             effect.pattern,
             context.getString(ruleTypeLabel(effect.type)),
         )
-        is CallBlockEffect.NumberAllowed -> context.getString(R.string.call_block_number_allowed, effect.pattern)
+        is CallBlockEffect.NumberAllowed -> context.getString(R.string.call_block_number_allowed, effect.number)
         is CallBlockEffect.RuleRejected -> context.getString(errorText(effect.error))
     }
 
