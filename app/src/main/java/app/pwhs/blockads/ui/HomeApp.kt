@@ -66,6 +66,7 @@ import app.pwhs.blockads.ui.data.LogsKey
 import app.pwhs.blockads.ui.data.SettingsKey
 import app.pwhs.blockads.ui.data.StatisticsKey
 import app.pwhs.blockads.ui.data.GameModeKey
+import app.pwhs.blockads.ui.data.CallBlockKey
 import app.pwhs.blockads.ui.data.TrustedNetworksKey
 import app.pwhs.blockads.ui.data.WireGuardEditKey
 import app.pwhs.blockads.ui.data.ProxyVpnKey
@@ -189,6 +190,7 @@ fun HomeApp(
                     is AppManagementKey -> SettingsDetailPane.APP_MANAGEMENT
                     is TrustedNetworksKey -> SettingsDetailPane.TRUSTED_NETWORKS
                     is GameModeKey -> SettingsDetailPane.GAME_MODE
+                    is CallBlockKey -> SettingsDetailPane.CALL_BLOCK
                     is TailscaleKey -> SettingsDetailPane.TAILSCALE
                     is HttpsFilteringKey -> SettingsDetailPane.HTTPS_FILTERING
                     is DnsProviderKey -> SettingsDetailPane.DNS_PROVIDER
@@ -343,6 +345,10 @@ fun HomeApp(
                             showBottomBar = false
                             settingsStack.add(GameModeKey)
                         },
+                        onNavigateToCallBlock = {
+                            showBottomBar = false
+                            settingsStack.add(CallBlockKey)
+                        },
                         onNavigateToWireGuardImport = {
                             showBottomBar = false
                             settingsStack.add(WireGuardImportKey)
@@ -449,6 +455,13 @@ fun HomeApp(
                 }
                 entry<DnsProviderKey> {
                     DnsProviderScreen(
+                        onNavigateBack = {
+                            safePop(currentBackStack)
+                        }
+                    )
+                }
+                entry<CallBlockKey> {
+                    app.pwhs.blockads.ui.callblock.CallBlockScreen(
                         onNavigateBack = {
                             safePop(currentBackStack)
                         }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Блокировка звонков</string>
+    <string name="call_block_settings_desc">Блокируйте спам-звонки по номеру, префиксу или шаблону</string>
+    <string name="call_block_unsupported">Для блокировки звонков нужен Android 10 или новее.</string>
+    <string name="call_block_role_title">Разрешить TJ Shield проверять звонки</string>
+    <string name="call_block_role_desc">Android попросит выбрать TJ Shield приложением для проверки звонков. До этого звонки не блокируются.</string>
+    <string name="call_block_role_button">Выбрать TJ Shield</string>
+    <string name="call_block_enable_title">Блокировать звонки</string>
+    <string name="call_block_enable_desc">Отклонять входящие звонки, подходящие под ваши правила. Контакты звонят всегда.</string>
+    <string name="call_block_unknown_title">Блокировать номера не из контактов</string>
+    <string name="call_block_unknown_desc">Также блокирует скрытые номера. Контакты и номера из списка «Всегда разрешать» по-прежнему звонят.</string>
+    <string name="call_block_contacts_hint">Разрешите доступ к контактам, чтобы TJ Shield перед блокировкой проверял, что звонящий не из контактов.</string>
+    <string name="call_block_contacts_button">Разрешить доступ к контактам</string>
+    <string name="call_block_rules_header">Правила блокировки</string>
+    <string name="call_block_rules_desc">Используются только ваши правила, без внешних списков номеров.</string>
+    <string name="call_block_rules_empty">Правил блокировки пока нет.</string>
+    <string name="call_block_allow_header">Всегда разрешать</string>
+    <string name="call_block_allow_desc">Эти номера звонят, даже если сработало правило блокировки.</string>
+    <string name="call_block_allow_empty">Номеров пока нет.</string>
+    <string name="call_block_add">Добавить</string>
+    <string name="call_block_dialog_title_block">Блокировать номера</string>
+    <string name="call_block_dialog_title_allow">Всегда разрешать</string>
+    <string name="call_block_dialog_label">Номер или шаблон</string>
+    <string name="call_block_dialog_hint_block">024* блокирует все номера, начинающиеся с 024. Каждая дополнительная * — одна цифра: 0909****** блокирует 10-значные номера, начинающиеся с 0909. Или введите полный номер. +84 и 0 считаются одинаковыми. В начале должно быть не менее 3 фиксированных цифр.</string>
+    <string name="call_block_dialog_hint_allow">Введите полный номер или префикс, например 1900*. +84 и 0 считаются одинаковыми.</string>
+    <string name="call_block_type_exact">Номер</string>
+    <string name="call_block_type_prefix">Начинается с</string>
+    <string name="call_block_type_pattern">Шаблон</string>
+    <string name="call_block_delete_rule">Удалить правило</string>
+    <string name="call_block_log_header">Заблокированные звонки</string>
+    <string name="call_block_log_desc">Звонки, отклонённые TJ Shield. Нажмите «Разрешить», чтобы пропускать номер.</string>
+    <string name="call_block_log_empty">Заблокированных звонков пока нет.</string>
+    <string name="call_block_log_clear">Очистить</string>
+    <string name="call_block_log_allow">Разрешить</string>
+    <string name="call_block_log_allowed">Разрешён</string>
+    <string name="call_block_reason_rule">Правило %1$s</string>
+    <string name="call_block_reason_unknown">Нет в контактах</string>
+    <string name="call_block_reason_hidden">Скрытый номер</string>
+    <string name="call_block_rule_added">Добавлено: %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s будет звонить всегда</string>
+    <string name="call_block_error_empty">Введите номер или шаблон.</string>
+    <string name="call_block_error_invalid">Используйте только цифры, +, x и *.</string>
+    <string name="call_block_error_too_few">Оставьте в начале не менее 3 фиксированных цифр, например 024*.</string>
+</resources>

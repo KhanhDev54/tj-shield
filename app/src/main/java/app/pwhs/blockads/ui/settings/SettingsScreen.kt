@@ -86,6 +86,7 @@ enum class SettingsDetailPane {
     APP_MANAGEMENT,
     TRUSTED_NETWORKS,
     GAME_MODE,
+    CALL_BLOCK,
     TAILSCALE,
     GEO_IP,
     APPEARANCE_THEME,
@@ -106,6 +107,7 @@ fun SettingsScreen(
     onNavigateToAppManagement: () -> Unit = { },
     onNavigateToTrustedNetworks: () -> Unit = { },
     onNavigateToGameMode: () -> Unit = { },
+    onNavigateToCallBlock: () -> Unit = { },
     onNavigateToWireGuardImport: () -> Unit = { },
     onNavigateToTailscale: () -> Unit = { },
     onNavigateToHttpsFiltering: () -> Unit = { },
@@ -217,6 +219,10 @@ fun SettingsScreen(
                         onNavigateToGameMode = {
                             if (isListDetail) activeDetailPane = SettingsDetailPane.GAME_MODE
                             else onNavigateToGameMode()
+                        },
+                        onNavigateToCallBlock = {
+                            if (isListDetail) activeDetailPane = SettingsDetailPane.CALL_BLOCK
+                            else onNavigateToCallBlock()
                         },
                         excludeLan = excludeLan,
                         onSetExcludeLan = { viewModel.setExcludeLan(it) }
@@ -428,6 +434,7 @@ fun SettingsScreen(
                             SettingsDetailPane.APP_MANAGEMENT -> AppManagementScreen(onNavigateBack = {})
                             SettingsDetailPane.TRUSTED_NETWORKS -> TrustedNetworksScreen(onNavigateBack = {})
                             SettingsDetailPane.GAME_MODE -> app.pwhs.blockads.ui.gamemode.GameModeScreen(onNavigateBack = {})
+                            SettingsDetailPane.CALL_BLOCK -> app.pwhs.blockads.ui.callblock.CallBlockScreen(onNavigateBack = {})
                             SettingsDetailPane.TAILSCALE -> TailscaleScreen(
                                 showBackButton = false,
                                 onNavigateBack = {}

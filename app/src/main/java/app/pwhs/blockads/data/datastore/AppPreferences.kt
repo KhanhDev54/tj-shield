@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.pwhs.blockads.data.datastore.prefs.AppearancePreferences
+import app.pwhs.blockads.data.datastore.prefs.CallBlockPreferences
 import app.pwhs.blockads.data.datastore.prefs.DnsPreferences
 import app.pwhs.blockads.data.datastore.prefs.FilterPreferences
 import app.pwhs.blockads.data.datastore.prefs.GameModePreferences
@@ -42,6 +43,7 @@ class AppPreferences internal constructor(
     val shadowsocks = ShadowsocksPreferences(dataStore)
     val tailscale = TailscalePreferences(dataStore)
     val gameMode = GameModePreferences(dataStore)
+    val callBlock = CallBlockPreferences(dataStore)
 
     companion object {
         const val ROUTING_MODE_DIRECT = WireGuardPreferences.ROUTING_MODE_DIRECT
@@ -389,6 +391,7 @@ class AppPreferences internal constructor(
             WireGuardPreferences.reset(prefs)
             VpnSecurityPreferences.reset(prefs)
             GameModePreferences.reset(prefs)
+            CallBlockPreferences.reset(prefs)
         }
         directBootPrefs.autoReconnect = true
         directBootPrefs.routingMode = ROUTING_MODE_DIRECT

@@ -83,6 +83,14 @@ val appModule = module {
     single { get<AppDatabase>().configDao() }
     single { get<AppDatabase>().firewallRuleDao() }
     single { get<AppDatabase>().elementRuleDao() }
+    single { app.pwhs.blockads.data.callblock.CallBlockDatabase.getInstance(androidContext()) }
+    single { get<app.pwhs.blockads.data.callblock.CallBlockDatabase>().callBlockDao() }
+    single {
+        app.pwhs.blockads.data.callblock.CallBlockRepository(
+            dao = get(),
+            prefs = get<AppPreferences>().callBlock
+        )
+    }
 
     // Preferences
     single { AppPreferences(androidContext()) }
@@ -207,6 +215,13 @@ val appModule = module {
             filterRepo = get(),
             application = androidApplication(),
             customFilterManager = get()
+        )
+    }
+    viewModel {
+        app.pwhs.blockads.ui.callblock.CallBlockViewModel(
+            repository = get(),
+            prefs = get<AppPreferences>().callBlock,
+            application = androidApplication()
         )
     }
     viewModel {

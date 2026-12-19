@@ -56,6 +56,9 @@ data object TrustedNetworksKey : NavKey
 data object GameModeKey : NavKey
 
 @Serializable
+data object CallBlockKey : NavKey
+
+@Serializable
 data object AppearanceThemeKey : NavKey
 
 @Serializable

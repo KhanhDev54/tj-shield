@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Anrufsperre</string>
+    <string name="call_block_settings_desc">Spam-Anrufe nach Nummer, Vorwahl oder Muster sperren</string>
+    <string name="call_block_unsupported">Die Anrufsperre benötigt Android 10 oder neuer.</string>
+    <string name="call_block_role_title">TJ Shield Anrufe prüfen lassen</string>
+    <string name="call_block_role_desc">Android fragt dich, ob TJ Shield die App zur Anrufprüfung sein soll. Bis dahin werden keine Anrufe gesperrt.</string>
+    <string name="call_block_role_button">TJ Shield wählen</string>
+    <string name="call_block_enable_title">Anrufe sperren</string>
+    <string name="call_block_enable_desc">Eingehende Anrufe ablehnen, die deinen Regeln entsprechen. Kontakte klingeln immer.</string>
+    <string name="call_block_unknown_title">Nummern sperren, die nicht in den Kontakten sind</string>
+    <string name="call_block_unknown_desc">Sperrt auch unterdrückte Nummern. Kontakte und Nummern unter Immer erlauben klingeln weiterhin.</string>
+    <string name="call_block_contacts_hint">Erlaube den Zugriff auf Kontakte, damit TJ Shield vor dem Sperren prüfen kann, dass der Anrufer kein Kontakt ist.</string>
+    <string name="call_block_contacts_button">Zugriff auf Kontakte erlauben</string>
+    <string name="call_block_rules_header">Sperrregeln</string>
+    <string name="call_block_rules_desc">Es werden nur deine eigenen Regeln verwendet, keine fremde Nummernliste.</string>
+    <string name="call_block_rules_empty">Noch keine Sperrregeln.</string>
+    <string name="call_block_allow_header">Immer erlauben</string>
+    <string name="call_block_allow_desc">Diese Nummern klingeln auch, wenn eine Sperrregel passt.</string>
+    <string name="call_block_allow_empty">Noch keine Nummern.</string>
+    <string name="call_block_add">Hinzufügen</string>
+    <string name="call_block_dialog_title_block">Nummern sperren</string>
+    <string name="call_block_dialog_title_allow">Immer erlauben</string>
+    <string name="call_block_dialog_label">Nummer oder Muster</string>
+    <string name="call_block_dialog_hint_block">024* sperrt jede Nummer, die mit 024 beginnt. Jedes weitere * steht für eine Ziffer: 0909****** sperrt 10-stellige Nummern, die mit 0909 beginnen. Oder gib eine vollständige Nummer ein. +84 und 0 gelten als gleich. Mindestens 3 feste Ziffern am Anfang.</string>
+    <string name="call_block_dialog_hint_allow">Gib eine vollständige Nummer oder eine Vorwahl wie 1900* ein. +84 und 0 gelten als gleich.</string>
+    <string name="call_block_type_exact">Nummer</string>
+    <string name="call_block_type_prefix">Beginnt mit</string>
+    <string name="call_block_type_pattern">Muster</string>
+    <string name="call_block_delete_rule">Regel löschen</string>
+    <string name="call_block_log_header">Gesperrte Anrufe</string>
+    <string name="call_block_log_desc">Anrufe, die TJ Shield abgelehnt hat. Tippe auf Erlauben, um eine Nummer durchzulassen.</string>
+    <string name="call_block_log_empty">Noch keine gesperrten Anrufe.</string>
+    <string name="call_block_log_clear">Leeren</string>
+    <string name="call_block_log_allow">Erlauben</string>
+    <string name="call_block_log_allowed">Erlaubt</string>
+    <string name="call_block_reason_rule">Regel %1$s</string>
+    <string name="call_block_reason_unknown">Nicht in den Kontakten</string>
+    <string name="call_block_reason_hidden">Unterdrückte Nummer</string>
+    <string name="call_block_rule_added">%1$s hinzugefügt (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s klingelt jetzt immer</string>
+    <string name="call_block_error_empty">Gib eine Nummer oder ein Muster ein.</string>
+    <string name="call_block_error_invalid">Nur Ziffern, +, x und * verwenden.</string>
+    <string name="call_block_error_too_few">Mindestens 3 feste Ziffern am Anfang, z. B. 024*.</string>
+</resources>

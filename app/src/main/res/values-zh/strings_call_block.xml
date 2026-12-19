@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">来电拦截</string>
+    <string name="call_block_settings_desc">按号码、前缀或模式拦截骚扰电话</string>
+    <string name="call_block_unsupported">来电拦截需要 Android 10 或更高版本。</string>
+    <string name="call_block_role_title">让 TJ Shield 筛选来电</string>
+    <string name="call_block_role_desc">Android 会请你选择 TJ Shield 作为来电筛选应用。在此之前不会拦截任何来电。</string>
+    <string name="call_block_role_button">选择 TJ Shield</string>
+    <string name="call_block_enable_title">拦截来电</string>
+    <string name="call_block_enable_desc">拒接符合你的规则的来电。联系人来电始终会响铃。</string>
+    <string name="call_block_unknown_title">拦截不在通讯录中的号码</string>
+    <string name="call_block_unknown_desc">也会拦截隐藏号码。联系人和“始终允许”中的号码仍会响铃。</string>
+    <string name="call_block_contacts_hint">允许访问通讯录，以便 TJ Shield 在拦截前确认来电者不是联系人。</string>
+    <string name="call_block_contacts_button">允许访问通讯录</string>
+    <string name="call_block_rules_header">拦截规则</string>
+    <string name="call_block_rules_desc">只使用你自己添加的规则，不使用外部号码库。</string>
+    <string name="call_block_rules_empty">还没有拦截规则。</string>
+    <string name="call_block_allow_header">始终允许</string>
+    <string name="call_block_allow_desc">即使匹配拦截规则，这些号码也会响铃。</string>
+    <string name="call_block_allow_empty">还没有号码。</string>
+    <string name="call_block_add">添加</string>
+    <string name="call_block_dialog_title_block">拦截号码</string>
+    <string name="call_block_dialog_title_allow">始终允许</string>
+    <string name="call_block_dialog_label">号码或模式</string>
+    <string name="call_block_dialog_hint_block">024* 会拦截所有以 024 开头的号码。每多一个 * 代表一位数字：0909****** 会拦截以 0909 开头的 10 位号码。也可以输入一个完整号码。+84 和 0 视为相同。开头至少保留 3 位固定数字。</string>
+    <string name="call_block_dialog_hint_allow">输入完整号码，或像 1900* 这样的前缀。+84 和 0 视为相同。</string>
+    <string name="call_block_type_exact">号码</string>
+    <string name="call_block_type_prefix">开头为</string>
+    <string name="call_block_type_pattern">模式</string>
+    <string name="call_block_delete_rule">删除规则</string>
+    <string name="call_block_log_header">已拦截的来电</string>
+    <string name="call_block_log_desc">TJ Shield 拒接的来电。点按“允许”可放行某个号码。</string>
+    <string name="call_block_log_empty">还没有拦截的来电。</string>
+    <string name="call_block_log_clear">清除</string>
+    <string name="call_block_log_allow">允许</string>
+    <string name="call_block_log_allowed">已允许</string>
+    <string name="call_block_reason_rule">规则 %1$s</string>
+    <string name="call_block_reason_unknown">不在通讯录中</string>
+    <string name="call_block_reason_hidden">隐藏号码</string>
+    <string name="call_block_rule_added">已添加 %1$s（%2$s）</string>
+    <string name="call_block_number_allowed">%1$s 将始终响铃</string>
+    <string name="call_block_error_empty">请输入号码或模式。</string>
+    <string name="call_block_error_invalid">只能使用数字、+、x 和 *。</string>
+    <string name="call_block_error_too_few">开头至少保留 3 位固定数字，例如 024*。</string>
+</resources>

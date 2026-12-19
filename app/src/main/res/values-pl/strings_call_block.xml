@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Blokowanie połączeń</string>
+    <string name="call_block_settings_desc">Blokuj spamowe połączenia według numeru, prefiksu lub wzorca</string>
+    <string name="call_block_unsupported">Blokowanie połączeń wymaga Androida 10 lub nowszego.</string>
+    <string name="call_block_role_title">Pozwól TJ Shield filtrować połączenia</string>
+    <string name="call_block_role_desc">Android poprosi o wybranie TJ Shield jako aplikacji do filtrowania połączeń. Do tego czasu żadne połączenie nie jest blokowane.</string>
+    <string name="call_block_role_button">Wybierz TJ Shield</string>
+    <string name="call_block_enable_title">Blokuj połączenia</string>
+    <string name="call_block_enable_desc">Odrzucaj połączenia przychodzące pasujące do Twoich reguł. Kontakty zawsze dzwonią.</string>
+    <string name="call_block_unknown_title">Blokuj numery spoza kontaktów</string>
+    <string name="call_block_unknown_desc">Blokuje też numery ukryte. Kontakty i numery z listy Zawsze zezwalaj nadal dzwonią.</string>
+    <string name="call_block_contacts_hint">Zezwól na dostęp do kontaktów, aby TJ Shield mógł sprawdzić, czy dzwoniący nie jest kontaktem, zanim go zablokuje.</string>
+    <string name="call_block_contacts_button">Zezwól na dostęp do kontaktów</string>
+    <string name="call_block_rules_header">Reguły blokowania</string>
+    <string name="call_block_rules_desc">Używane są tylko Twoje reguły, bez zewnętrznej listy numerów.</string>
+    <string name="call_block_rules_empty">Brak reguł blokowania.</string>
+    <string name="call_block_allow_header">Zawsze zezwalaj</string>
+    <string name="call_block_allow_desc">Te numery dzwonią, nawet gdy pasuje reguła blokowania.</string>
+    <string name="call_block_allow_empty">Brak numerów.</string>
+    <string name="call_block_add">Dodaj</string>
+    <string name="call_block_dialog_title_block">Blokuj numery</string>
+    <string name="call_block_dialog_title_allow">Zawsze zezwalaj</string>
+    <string name="call_block_dialog_label">Numer lub wzorzec</string>
+    <string name="call_block_dialog_hint_block">024* blokuje każdy numer zaczynający się od 024. Każda dodatkowa * oznacza jedną cyfrę: 0909****** blokuje 10-cyfrowe numery zaczynające się od 0909. Albo wpisz pełny numer. +84 i 0 są traktowane tak samo. Zostaw co najmniej 3 stałe cyfry na początku.</string>
+    <string name="call_block_dialog_hint_allow">Wpisz pełny numer lub prefiks, np. 1900*. +84 i 0 są traktowane tak samo.</string>
+    <string name="call_block_type_exact">Numer</string>
+    <string name="call_block_type_prefix">Zaczyna się od</string>
+    <string name="call_block_type_pattern">Wzorzec</string>
+    <string name="call_block_delete_rule">Usuń regułę</string>
+    <string name="call_block_log_header">Zablokowane połączenia</string>
+    <string name="call_block_log_desc">Połączenia odrzucone przez TJ Shield. Dotknij Zezwól, aby przepuścić numer.</string>
+    <string name="call_block_log_empty">Brak zablokowanych połączeń.</string>
+    <string name="call_block_log_clear">Wyczyść</string>
+    <string name="call_block_log_allow">Zezwól</string>
+    <string name="call_block_log_allowed">Dozwolony</string>
+    <string name="call_block_reason_rule">Reguła %1$s</string>
+    <string name="call_block_reason_unknown">Spoza kontaktów</string>
+    <string name="call_block_reason_hidden">Numer ukryty</string>
+    <string name="call_block_rule_added">Dodano %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s będzie zawsze dzwonić</string>
+    <string name="call_block_error_empty">Wpisz numer lub wzorzec.</string>
+    <string name="call_block_error_invalid">Używaj tylko cyfr, +, x i *.</string>
+    <string name="call_block_error_too_few">Zostaw co najmniej 3 stałe cyfry na początku, np. 024*.</string>
+</resources>

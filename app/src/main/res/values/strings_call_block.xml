@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Call blocking</string>
+    <string name="call_block_settings_desc">Block spam calls by number, prefix or pattern</string>
+    <string name="call_block_unsupported">Call blocking needs Android 10 or newer.</string>
+    <string name="call_block_role_title">Let TJ Shield screen calls</string>
+    <string name="call_block_role_desc">Android will ask you to choose TJ Shield as the call screening app. Until then no calls are blocked.</string>
+    <string name="call_block_role_button">Choose TJ Shield</string>
+    <string name="call_block_enable_title">Block calls</string>
+    <string name="call_block_enable_desc">Reject incoming calls that match your rules. Contacts always ring.</string>
+    <string name="call_block_unknown_title">Block numbers not in contacts</string>
+    <string name="call_block_unknown_desc">Also blocks hidden numbers. Contacts and numbers under Always allow still ring.</string>
+    <string name="call_block_contacts_hint">Allow contacts access so TJ Shield can double-check that a caller is not a contact before blocking.</string>
+    <string name="call_block_contacts_button">Allow contacts access</string>
+    <string name="call_block_rules_header">Block rules</string>
+    <string name="call_block_rules_desc">Only your own rules are used. No outside number list.</string>
+    <string name="call_block_rules_empty">No block rules yet.</string>
+    <string name="call_block_allow_header">Always allow</string>
+    <string name="call_block_allow_desc">These numbers ring even when a block rule matches.</string>
+    <string name="call_block_allow_empty">No numbers here yet.</string>
+    <string name="call_block_add">Add</string>
+    <string name="call_block_dialog_title_block">Block numbers</string>
+    <string name="call_block_dialog_title_allow">Always allow</string>
+    <string name="call_block_dialog_label">Number or pattern</string>
+    <string name="call_block_dialog_hint_block">024* blocks every number that starts with 024. Each extra * stands for one digit: 0909****** blocks 10-digit numbers starting with 0909. Or type one full number. +84 and 0 count as the same. Keep at least 3 fixed digits at the start.</string>
+    <string name="call_block_dialog_hint_allow">Type a full number, or a prefix such as 1900*. +84 and 0 count as the same.</string>
+    <string name="call_block_type_exact">Number</string>
+    <string name="call_block_type_prefix">Starts with</string>
+    <string name="call_block_type_pattern">Pattern</string>
+    <string name="call_block_delete_rule">Delete rule</string>
+    <string name="call_block_log_header">Blocked calls</string>
+    <string name="call_block_log_desc">Calls TJ Shield rejected. Tap Allow to let a number through.</string>
+    <string name="call_block_log_empty">No blocked calls yet.</string>
+    <string name="call_block_log_clear">Clear</string>
+    <string name="call_block_log_allow">Allow</string>
+    <string name="call_block_log_allowed">Allowed</string>
+    <string name="call_block_reason_rule">Rule %1$s</string>
+    <string name="call_block_reason_unknown">Not in contacts</string>
+    <string name="call_block_reason_hidden">Hidden number</string>
+    <string name="call_block_rule_added">Added %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s will always ring</string>
+    <string name="call_block_error_empty">Type a number or a pattern.</string>
+    <string name="call_block_error_invalid">Use only digits, +, x and *.</string>
+    <string name="call_block_error_too_few">Keep at least 3 fixed digits at the start, e.g. 024*.</string>
+</resources>

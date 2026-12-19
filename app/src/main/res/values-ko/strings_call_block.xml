@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">통화 차단</string>
+    <string name="call_block_settings_desc">번호, 접두사 또는 패턴으로 스팸 전화 차단</string>
+    <string name="call_block_unsupported">통화 차단은 Android 10 이상이 필요합니다.</string>
+    <string name="call_block_role_title">TJ Shield가 통화를 선별하도록 허용</string>
+    <string name="call_block_role_desc">Android에서 TJ Shield를 통화 선별 앱으로 선택하라고 요청합니다. 선택하기 전에는 어떤 전화도 차단되지 않습니다.</string>
+    <string name="call_block_role_button">TJ Shield 선택</string>
+    <string name="call_block_enable_title">통화 차단</string>
+    <string name="call_block_enable_desc">규칙과 일치하는 수신 전화를 거부합니다. 연락처는 항상 울립니다.</string>
+    <string name="call_block_unknown_title">연락처에 없는 번호 차단</string>
+    <string name="call_block_unknown_desc">발신자 표시 제한 번호도 차단합니다. 연락처와 항상 허용 목록의 번호는 계속 울립니다.</string>
+    <string name="call_block_contacts_hint">차단하기 전에 발신자가 연락처가 아닌지 확인할 수 있도록 연락처 접근을 허용하세요.</string>
+    <string name="call_block_contacts_button">연락처 접근 허용</string>
+    <string name="call_block_rules_header">차단 규칙</string>
+    <string name="call_block_rules_desc">직접 추가한 규칙만 사용하며 외부 번호 목록은 사용하지 않습니다.</string>
+    <string name="call_block_rules_empty">아직 차단 규칙이 없습니다.</string>
+    <string name="call_block_allow_header">항상 허용</string>
+    <string name="call_block_allow_desc">차단 규칙과 일치해도 이 번호들은 울립니다.</string>
+    <string name="call_block_allow_empty">아직 번호가 없습니다.</string>
+    <string name="call_block_add">추가</string>
+    <string name="call_block_dialog_title_block">번호 차단</string>
+    <string name="call_block_dialog_title_allow">항상 허용</string>
+    <string name="call_block_dialog_label">번호 또는 패턴</string>
+    <string name="call_block_dialog_hint_block">024*는 024로 시작하는 모든 번호를 차단합니다. 추가하는 *는 각각 한 자리입니다: 0909******는 0909로 시작하는 10자리 번호를 차단합니다. 전체 번호를 입력해도 됩니다. +84와 0은 같게 취급됩니다. 앞에 고정 숫자를 3자리 이상 두세요.</string>
+    <string name="call_block_dialog_hint_allow">전체 번호나 1900* 같은 접두사를 입력하세요. +84와 0은 같게 취급됩니다.</string>
+    <string name="call_block_type_exact">번호</string>
+    <string name="call_block_type_prefix">다음으로 시작</string>
+    <string name="call_block_type_pattern">패턴</string>
+    <string name="call_block_delete_rule">규칙 삭제</string>
+    <string name="call_block_log_header">차단된 통화</string>
+    <string name="call_block_log_desc">TJ Shield가 거부한 통화입니다. 허용을 눌러 번호를 통과시킬 수 있습니다.</string>
+    <string name="call_block_log_empty">아직 차단된 통화가 없습니다.</string>
+    <string name="call_block_log_clear">지우기</string>
+    <string name="call_block_log_allow">허용</string>
+    <string name="call_block_log_allowed">허용됨</string>
+    <string name="call_block_reason_rule">규칙 %1$s</string>
+    <string name="call_block_reason_unknown">연락처에 없음</string>
+    <string name="call_block_reason_hidden">발신자 표시 제한</string>
+    <string name="call_block_rule_added">%1$s 추가됨 (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s 전화는 항상 울립니다</string>
+    <string name="call_block_error_empty">번호나 패턴을 입력하세요.</string>
+    <string name="call_block_error_invalid">숫자, +, x, *만 사용하세요.</string>
+    <string name="call_block_error_too_few">앞에 고정 숫자를 3자리 이상 두세요. 예: 024*</string>
+</resources>

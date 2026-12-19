@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_block_title">Bloqueo de llamadas</string>
+    <string name="call_block_settings_desc">Bloquea llamadas spam por número, prefijo o patrón</string>
+    <string name="call_block_unsupported">El bloqueo de llamadas necesita Android 10 o posterior.</string>
+    <string name="call_block_role_title">Deja que TJ Shield filtre las llamadas</string>
+    <string name="call_block_role_desc">Android te pedirá elegir TJ Shield como app de filtrado de llamadas. Hasta entonces no se bloquea ninguna llamada.</string>
+    <string name="call_block_role_button">Elegir TJ Shield</string>
+    <string name="call_block_enable_title">Bloquear llamadas</string>
+    <string name="call_block_enable_desc">Rechaza las llamadas entrantes que coincidan con tus reglas. Los contactos siempre suenan.</string>
+    <string name="call_block_unknown_title">Bloquear números que no están en contactos</string>
+    <string name="call_block_unknown_desc">También bloquea números ocultos. Los contactos y los números de Permitir siempre siguen sonando.</string>
+    <string name="call_block_contacts_hint">Permite el acceso a contactos para que TJ Shield compruebe que quien llama no es un contacto antes de bloquear.</string>
+    <string name="call_block_contacts_button">Permitir acceso a contactos</string>
+    <string name="call_block_rules_header">Reglas de bloqueo</string>
+    <string name="call_block_rules_desc">Solo se usan tus propias reglas, sin listas de números externas.</string>
+    <string name="call_block_rules_empty">Aún no hay reglas de bloqueo.</string>
+    <string name="call_block_allow_header">Permitir siempre</string>
+    <string name="call_block_allow_desc">Estos números suenan aunque coincida una regla de bloqueo.</string>
+    <string name="call_block_allow_empty">Aún no hay números.</string>
+    <string name="call_block_add">Añadir</string>
+    <string name="call_block_dialog_title_block">Bloquear números</string>
+    <string name="call_block_dialog_title_allow">Permitir siempre</string>
+    <string name="call_block_dialog_label">Número o patrón</string>
+    <string name="call_block_dialog_hint_block">024* bloquea todos los números que empiezan por 024. Cada * extra equivale a un dígito: 0909****** bloquea números de 10 dígitos que empiezan por 0909. O escribe un número completo. +84 y 0 cuentan igual. Deja al menos 3 dígitos fijos al principio.</string>
+    <string name="call_block_dialog_hint_allow">Escribe un número completo o un prefijo como 1900*. +84 y 0 cuentan igual.</string>
+    <string name="call_block_type_exact">Número</string>
+    <string name="call_block_type_prefix">Empieza por</string>
+    <string name="call_block_type_pattern">Patrón</string>
+    <string name="call_block_delete_rule">Eliminar regla</string>
+    <string name="call_block_log_header">Llamadas bloqueadas</string>
+    <string name="call_block_log_desc">Llamadas que TJ Shield rechazó. Toca Permitir para dejar pasar un número.</string>
+    <string name="call_block_log_empty">Aún no hay llamadas bloqueadas.</string>
+    <string name="call_block_log_clear">Borrar</string>
+    <string name="call_block_log_allow">Permitir</string>
+    <string name="call_block_log_allowed">Permitido</string>
+    <string name="call_block_reason_rule">Regla %1$s</string>
+    <string name="call_block_reason_unknown">No está en contactos</string>
+    <string name="call_block_reason_hidden">Número oculto</string>
+    <string name="call_block_rule_added">Añadido %1$s (%2$s)</string>
+    <string name="call_block_number_allowed">%1$s sonará siempre</string>
+    <string name="call_block_error_empty">Escribe un número o un patrón.</string>
+    <string name="call_block_error_invalid">Usa solo dígitos, +, x y *.</string>
+    <string name="call_block_error_too_few">Deja al menos 3 dígitos fijos al principio, p. ej. 024*.</string>
+</resources>
