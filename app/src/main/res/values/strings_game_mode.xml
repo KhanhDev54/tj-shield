@@ -5,7 +5,7 @@
     <string name="game_mode_enable_title">Turn on Game Mode</string>
     <string name="game_mode_enable_desc">Blocked answers to games expire after a few seconds, so a temporary unblock works almost at once.</string>
     <string name="game_mode_games_header">Games</string>
-    <string name="game_mode_games_desc">Checked apps are treated as games.</string>
+    <string name="game_mode_games_desc">Checked apps are treated as games. Domains of common game ad SDKs (AppLovin, Unity Ads, ironSource and more) are always blocked in them, even if your filter lists miss them.</string>
     <string name="game_mode_show_all_apps">Show all apps</string>
     <string name="game_mode_detected_label">Detected as a game</string>
     <string name="game_mode_empty">No games found. Turn on \"Show all apps\" to pick one.</string>

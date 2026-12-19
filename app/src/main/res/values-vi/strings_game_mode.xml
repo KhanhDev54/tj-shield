@@ -5,7 +5,7 @@
     <string name="game_mode_enable_title">Bật Chế độ Game</string>
     <string name="game_mode_enable_desc">Phản hồi chặn gửi cho game hết hạn sau vài giây, nên khi tạm mở chặn thì có hiệu lực gần như ngay.</string>
     <string name="game_mode_games_header">Game</string>
-    <string name="game_mode_games_desc">Các ứng dụng được đánh dấu sẽ được coi là game.</string>
+    <string name="game_mode_games_desc">Các ứng dụng được đánh dấu sẽ được coi là game. Tên miền của các SDK quảng cáo game phổ biến (AppLovin, Unity Ads, ironSource và nhiều hơn) luôn bị chặn trong các game này, kể cả khi danh sách lọc của bạn không có.</string>
     <string name="game_mode_show_all_apps">Hiện tất cả ứng dụng</string>
     <string name="game_mode_detected_label">Được nhận diện là game</string>
     <string name="game_mode_empty">Không tìm thấy game nào. Bật \"Hiện tất cả ứng dụng\" để chọn.</string>

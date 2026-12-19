@@ -54,4 +54,41 @@ class GoTunnelAdapterGameModeTest {
 
         assertEquals(1L, f.appDomainChecker.captured.checkAppRule("ads.example", "com.game"))
     }
+
+    @Test
+    fun `a game loses ad SDK domains that no filter list has`() {
+        every { f.filterRepo.checkAppRule(any(), any()) } returns -1L
+        every { f.filterRepo.hasCustomRule(any()) } returns -1L
+        f.gameApps += "com.game"
+        f.adapter.start(f.tunFd)
+
+        val checker = f.appDomainChecker.captured
+        assertEquals(1L, checker.checkAppRule("d.applovin.com", "com.game"))
+        assertEquals(1L, checker.checkAppRule("auction.unityads.unity3d.com", "com.game"))
+        assertEquals(-1L, checker.checkAppRule("config.unity3d.com", "com.game"))
+        assertEquals(-1L, checker.checkAppRule("d.applovin.com", "com.browser"))
+    }
+
+    @Test
+    fun `allow rules the user set still win over the game ad SDK list`() {
+        every { f.filterRepo.checkAppRule(any(), any()) } returns -1L
+        every { f.filterRepo.checkAppRule("d.applovin.com", "com.game") } returns 0L
+        every { f.filterRepo.hasCustomRule(any()) } returns -1L
+        every { f.filterRepo.hasCustomRule("vungle.com") } returns 0L
+        f.gameApps += "com.game"
+        f.adapter.start(f.tunFd)
+
+        val checker = f.appDomainChecker.captured
+        assertEquals(0L, checker.checkAppRule("d.applovin.com", "com.game"))
+        assertEquals(-1L, checker.checkAppRule("vungle.com", "com.game"))
+    }
+
+    @Test
+    fun `an unblocked game gets its ad SDK domains back`() {
+        f.gameApps += "com.game"
+        f.unblockedGames += "com.game"
+        f.adapter.start(f.tunFd)
+
+        assertEquals(2L, f.appDomainChecker.captured.checkAppRule("d.applovin.com", "com.game"))
+    }
 }
