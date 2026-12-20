@@ -58,6 +58,11 @@ class GameModeNotifier(
 
     /** Starts a temporary unblock of [packageName] and shows its end time. */
     fun unblock(packageName: String) {
+        // A stale offer can be tapped after Game Mode was turned off or the game removed.
+        if (!state.isGameApp(packageName)) {
+            notificationManager.cancel(notificationId(packageName))
+            return
+        }
         val until = state.unblock(packageName, UNBLOCK_DURATION_MS)
         ensureChannel()
         val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(until))
