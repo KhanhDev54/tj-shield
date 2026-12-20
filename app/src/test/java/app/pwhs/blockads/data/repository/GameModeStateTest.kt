@@ -64,6 +64,21 @@ class GameModeStateTest {
     }
 
     @Test
+    fun `turning game mode off or removing the game ends a running unblock`() {
+        val state = GameModeState(nowMs = { 1_000L })
+        state.update(enabled = true, gamePackages = setOf("com.game", "com.other"))
+        state.unblock("com.game", 120_000L)
+        state.unblock("com.other", 120_000L)
+
+        state.update(enabled = true, gamePackages = setOf("com.other"))
+        assertFalse(state.isUnblocked("com.game"))
+        assertTrue(state.isUnblocked("com.other"))
+
+        state.update(enabled = false, gamePackages = setOf("com.other"))
+        assertFalse(state.isUnblocked("com.other"))
+    }
+
+    @Test
     fun `bind uses detected games until the user picks a list`() = runBlocking {
         val prefs = GameModePreferences(tempFolder.newPreferencesDataStore())
         val detector = GameAppDetector {

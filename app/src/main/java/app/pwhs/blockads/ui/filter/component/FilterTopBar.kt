@@ -110,7 +110,7 @@ fun FilterTopBar(
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.wireguard_more_options),
                         tint = TextSecondary
                     )
                 }

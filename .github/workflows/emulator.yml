@@ -128,7 +128,8 @@ jobs:
           # runner's unlock keyevent then fails the job before any test runs.
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: ./gradlew -Ptunnel.source=prebuilt :app:connectedFdroidDebugAndroidTest
+          # On failure, print which window holds focus and any ANR or crash, since the reports carry no logcat.
+          script: ./gradlew -Ptunnel.source=prebuilt :app:connectedFdroidDebugAndroidTest || { adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp|mFocusedWindow'; adb logcat -d -b events | grep -E 'am_anr|am_crash|am_proc_died' | tail -40; adb logcat -d | grep -iE 'not responding|ANR in' | tail -40; exit 1; }
 
       - name: Upload test reports
         if: always()
