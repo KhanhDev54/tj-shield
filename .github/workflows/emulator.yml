@@ -13,6 +13,10 @@ concurrency:
   group: emulator-${{ github.ref }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'run-emulator') && github.run_id || 'run' }}
   cancel-in-progress: true
 
+# The token only reads; nothing in these jobs writes to the repository.
+permissions:
+  contents: read
+
 jobs:
   tunnel:
     name: Build tunnel.aar
