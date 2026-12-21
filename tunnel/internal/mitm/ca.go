@@ -278,15 +278,18 @@ func (cm *CertManager) generateCA() error {
 	caTemplate := &x509.Certificate{
 		SerialNumber: serialNumber,
 		Subject: pkix.Name{
-			Organization: []string{"BlockAds"},
-			CommonName:   "BlockAds Root CA",
+			Organization: []string{"TJ Shield"},
+			CommonName:   "TJ Shield Root CA",
 		},
 		NotBefore:             time.Now().Add(-24 * time.Hour), // 1 day grace
 		NotAfter:              time.Now().Add(10 * 365 * 24 * time.Hour), // 10 years
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
 		BasicConstraintsValid: true,
 		IsCA:                  true,
-		MaxPathLen:            1,
+		// Leaf certificates are signed directly by this CA, so it may not sign
+		// another CA: a leaked key cannot mint intermediates.
+		MaxPathLen:     0,
+		MaxPathLenZero: true,
 	}
 
 	// Self-sign

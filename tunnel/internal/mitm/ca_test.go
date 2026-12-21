@@ -96,11 +96,14 @@ func TestCAGenerateAndPersist(t *testing.T) {
 	cm.mu.RLock()
 	ca := cm.caCert
 	cm.mu.RUnlock()
-	if !ca.IsCA || ca.Subject.CommonName != "BlockAds Root CA" {
+	if !ca.IsCA || ca.Subject.CommonName != "TJ Shield Root CA" {
 		t.Errorf("unexpected CA: IsCA=%v CN=%q", ca.IsCA, ca.Subject.CommonName)
 	}
 	if ca.KeyUsage&x509.KeyUsageCertSign == 0 {
 		t.Error("CA lacks KeyUsageCertSign")
+	}
+	if ca.MaxPathLen != 0 || !ca.MaxPathLenZero {
+		t.Errorf("CA may sign intermediates: MaxPathLen=%d MaxPathLenZero=%v", ca.MaxPathLen, ca.MaxPathLenZero)
 	}
 	if ca.NotAfter.Before(time.Now().Add(9 * 365 * 24 * time.Hour)) {
 		t.Errorf("CA NotAfter %s is shorter than ~10 years", ca.NotAfter)
