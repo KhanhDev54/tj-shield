@@ -8,7 +8,7 @@
         android:shortcutShortLabel="@string/shortcut_toggle_vpn_short">
         <intent
             android:action="app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT"
-            android:targetClass="app.pwhs.blockads.MainActivity"
+            android:targetClass="app.pwhs.blockads.ToggleProtectionShortcut"
             android:targetPackage="com.tjshield.app" />
         <categories android:name="android.shortcut.conversation" />
     </shortcut>

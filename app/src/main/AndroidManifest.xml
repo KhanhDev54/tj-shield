@@ -56,10 +56,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
-                <action android:name="app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
 
@@ -67,6 +63,14 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Target of the "toggle protection" launcher shortcut. Not exported, so only the
+             launcher (which starts shortcuts as this app) can reach it; MainActivity only
+             toggles protection when it was started through this alias. -->
+        <activity-alias
+            android:name=".ToggleProtectionShortcut"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
 
         <activity
             android:name=".ui.browser.BrowserActivity"
