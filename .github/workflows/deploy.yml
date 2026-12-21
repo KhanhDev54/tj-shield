@@ -22,6 +22,8 @@ jobs:
       # Forks set a repository variable TUNNEL_REPO pointing at their own
       # releases; unset resolves from upstream (see settings.gradle.kts).
       TUNNEL_REPO: ${{ vars.TUNNEL_REPO }}
+      # Optional: DSN of TJ Shield's own Sentry project. Unset = no crash reporting.
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
 
     steps:
       - name: Checkout
