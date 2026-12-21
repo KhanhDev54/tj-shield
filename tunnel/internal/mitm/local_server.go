@@ -291,7 +291,7 @@ func serveCACert(req *http.Request) *http.Response {
 	certMu.RUnlock()
 
 	if cm == nil {
-		return buildTextResponse(req, 503, "text/plain; charset=utf-8", "BlockAds Root CA not initialized yet")
+		return buildTextResponse(req, 503, "text/plain; charset=utf-8", "TJ Shield Root CA not initialized yet")
 	}
 
 	pemStr := cm.GetCACertPEM()

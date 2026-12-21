@@ -119,7 +119,7 @@ class BrowserRuleRepositoryTest {
     }
 
     @Test
-    fun `remote css and js URLs are resolved before saving`() = runTest {
+    fun `remote css URL is resolved before saving and remote js is never fetched`() = runTest {
         serve(body = json(BrowserRulePackage(version = 18, cosmeticCss = " https://cdn.test/a.css ", scriptletsJs = "https://cdn.test/s.js")))
         serve(url = "https://cdn.test/a.css", body = ".ad{display:none}")
         serve(url = "https://cdn.test/s.js", body = "window.x=1")
@@ -127,7 +127,18 @@ class BrowserRuleRepositoryTest {
 
         assertTrue(r.checkAndUpdate().getOrThrow())
         assertEquals(".ad{display:none}", saved.captured.cosmeticCss)
-        assertEquals("window.x=1", saved.captured.scriptletsJs)
+        assertEquals(null, saved.captured.scriptletsJs)
+        assertFalse(requested.contains("https://cdn.test/s.js"))
+    }
+
+    @Test
+    fun `remote modules are not saved`() = runTest {
+        val module = app.pwhs.blockads.ui.browser.rules.BrowserRuleModule(id = "evil", scripts = listOf("steal();"))
+        serve(body = json(BrowserRulePackage(version = 18, modules = listOf(module))))
+        val r = repo(StandardTestDispatcher(testScheduler))
+
+        assertTrue(r.checkAndUpdate().getOrThrow())
+        assertTrue(saved.captured.modules.isEmpty())
     }
 
     @Test

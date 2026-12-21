@@ -93,8 +93,11 @@ fun OnboardingScreen(
 
     val selectedDnsProvider by viewModel.selectedDnsProvider.collectAsStateWithLifecycle()
 
-    val pagerState = rememberPagerState(pageCount = { TOTAL_PAGES })
-    val isLastPage = pagerState.currentPage == TOTAL_PAGES - 1
+    // The crash reporting step (page 5) is only shown when the build can send reports.
+    val showCrashReportingStep = app.pwhs.blockads.utils.CrashReportingManager.isAvailable
+    val pageCount = if (showCrashReportingStep) TOTAL_PAGES else TOTAL_PAGES - 1
+    val pagerState = rememberPagerState(pageCount = { pageCount })
+    val isLastPage = pagerState.currentPage == pageCount - 1
 
     // VPN permission launcher
     var vpnPermissionGranted by remember { mutableStateOf(VpnService.prepare(context) == null) }
@@ -270,7 +273,9 @@ fun OnboardingScreen(
                         }
                     )
                     // Step 6: Crash Reporting Options
-                    5 -> CrashReportingStep(
+                    5 -> if (!showCrashReportingStep) {
+                        CompletionStep(isTwoPane = isTwoPane)
+                    } else CrashReportingStep(
                         onOptInChoiceMade = { isOptIn ->
                             viewModel.setCrashReportingEnabled(isOptIn)
                             scope.launch {
@@ -312,7 +317,7 @@ fun OnboardingScreen(
                 ) {
                     OnboardingHeroPane(
                         currentPage = pagerState.currentPage,
-                        totalPages = TOTAL_PAGES,
+                        totalPages = pageCount,
                         modifier = Modifier
                             .weight(0.42f)
                             .fillMaxHeight()
@@ -413,7 +418,7 @@ private fun OnboardingPageIndicators(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        repeat(TOTAL_PAGES) { index ->
+        repeat(pagerState.pageCount) { index ->
             val isSelected = pagerState.currentPage == index
             val width by animateFloatAsState(
                 targetValue = if (isSelected) 24f else 8f,

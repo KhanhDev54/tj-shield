@@ -42,6 +42,19 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_START_VPN = "extra_start_vpn"
         const val EXTRA_SHOW_VPN_CONFLICT_DIALOG = "extra_show_vpn_conflict_dialog"
         const val ACTION_TOGGLE_SHORTCUT = "app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT"
+
+        /** Non-exported alias of this activity that the launcher shortcut targets. */
+        const val TOGGLE_SHORTCUT_ALIAS = "app.pwhs.blockads.ToggleProtectionShortcut"
+
+        /**
+         * MainActivity is exported, so any app can send it an explicit intent with
+         * [ACTION_TOGGLE_SHORTCUT]. Only an intent addressed to the non-exported
+         * [TOGGLE_SHORTCUT_ALIAS] can come from the launcher shortcut; anything else
+         * must not be able to turn protection off.
+         */
+        internal fun isToggleShortcutIntent(intent: Intent?): Boolean =
+            intent?.action == ACTION_TOGGLE_SHORTCUT &&
+                intent.component?.className == TOGGLE_SHORTCUT_ALIAS
     }
 
     private var widgetIntentHandled = false
@@ -170,7 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShortcutIntent(intent: Intent?) {
-        if (intent?.action == ACTION_TOGGLE_SHORTCUT) {
+        if (intent != null && isToggleShortcutIntent(intent)) {
             val appPrefs: AppPreferences = getKoin().get()
             val routingMode = runBlocking { appPrefs.routingMode.first() }
 

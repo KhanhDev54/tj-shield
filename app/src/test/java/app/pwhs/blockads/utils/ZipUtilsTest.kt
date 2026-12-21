@@ -117,4 +117,19 @@ class ZipUtilsTest {
 
         assertFalse("a directory created by the failed run was left behind", dest.exists())
     }
+
+    @Test
+    fun `copyCapped copies within the budget and stops past it`() {
+        val budget = longArrayOf(10)
+        val out = ByteArrayOutputStream()
+        ZipUtils.copyCapped("12345".byteInputStream(), out, budget)
+        assertEquals("12345", out.toString())
+        assertEquals(5L, budget[0])
+
+        try {
+            ZipUtils.copyCapped("123456".byteInputStream(), ByteArrayOutputStream(), budget)
+            fail("copy past the budget succeeded")
+        } catch (_: ZipExtractionException) {
+        }
+    }
 }

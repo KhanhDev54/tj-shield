@@ -30,9 +30,6 @@ object BrowserAdBlocker {
     @Volatile
     private var activeCosmeticCss: String? = null
 
-    @Volatile
-    private var activeScriptletsJs: String? = null
-
     val domainsCount: Int get() = activeHostSuffixes.size
     val keywordsCount: Int get() = activeGamblingKeywords.size
 
@@ -54,8 +51,8 @@ object BrowserAdBlocker {
         activeCosmeticCss = rulePackage.cosmeticCss?.takeIf { it.isNotBlank() }
         scriptCache.remove("adblock_cosmetic.css")
 
-        activeScriptletsJs = rulePackage.scriptletsJs?.takeIf { it.isNotBlank() }
-        scriptCache.remove("adguard_scriptlets.js")
+        // rulePackage.scriptletsJs is ignored: scriptlets run on every page, so
+        // only the copy bundled in the APK is injected (getAdguardScriptlets).
     }
 
     fun shouldBlock(request: WebResourceRequest): Boolean =
@@ -271,10 +268,9 @@ object BrowserAdBlocker {
     }
 
     fun getAdguardScriptlets(context: Context): String {
-        return activeScriptletsJs?.takeIf { it.isNotBlank() }
-            ?: scriptCache.getOrPut("adguard_scriptlets.js") {
-                readAsset(context, "browser/adguard_scriptlets.js")
-            }
+        return scriptCache.getOrPut("adguard_scriptlets.js") {
+            readAsset(context, "browser/adguard_scriptlets.js")
+        }
     }
 
     fun getBackgroundPlayScript(context: Context): String {

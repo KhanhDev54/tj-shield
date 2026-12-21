@@ -91,13 +91,16 @@ class BrowserRuleRepositoryImpl(
                 return@withContext Result.success(false)
             }
 
-            // cosmeticCss and scriptletsJs may be given as URLs. Only HTTPS URLs are
-            // fetched: the result is injected into every page, so it must not come
-            // over plain HTTP. A URL that is refused or cannot be fetched keeps the
-            // text that is active now instead of being stored as CSS or JS itself.
+            // cosmeticCss may be given as a URL. Only HTTPS URLs are fetched: the
+            // result is injected into every page, so it must not come over plain
+            // HTTP. A URL that is refused or cannot be fetched keeps the text that
+            // is active now instead of being stored as CSS itself.
+            // scriptletsJs and modules are dropped: JavaScript and response rewrites
+            // run inside every page, so they only ever come from the APK.
             val finalPackage = remotePackage.copy(
                 cosmeticCss = resolveRemoteText(remotePackage.cosmeticCss, active.cosmeticCss, "cosmeticCss"),
-                scriptletsJs = resolveRemoteText(remotePackage.scriptletsJs, active.scriptletsJs, "scriptletsJs"),
+                scriptletsJs = null,
+                modules = emptyList(),
             )
 
             // Save and hot-reload in-memory rules

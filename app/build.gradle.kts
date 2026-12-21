@@ -68,6 +68,14 @@ android {
         versionName = "7.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Crash reports go to TJ Shield's own Sentry project, never to upstream
+        // BlockAds'. Set -Psentry.dsn=... or SENTRY_DSN to enable them; without a
+        // DSN, crash reporting is off and its settings are hidden.
+        val sentryDsn = (providers.gradleProperty("sentry.dsn").orNull
+            ?: providers.environmentVariable("SENTRY_DSN").orNull
+            ?: "").trim()
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     flavorDimensions += "distribution"

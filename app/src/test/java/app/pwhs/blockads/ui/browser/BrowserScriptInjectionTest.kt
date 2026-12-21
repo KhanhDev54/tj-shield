@@ -51,12 +51,10 @@ class BrowserScriptInjectionTest {
     }
 
     @Test
-    fun `remote scriptlets replace the bundled asset`() {
+    fun `remote scriptlets never replace the bundled asset`() {
+        val bundled = context.assets.open("browser/adguard_scriptlets.js").bufferedReader().use { it.readText() }
         BrowserAdBlocker.applyRulePackage(BrowserRulePackage(scriptletsJs = "window.remote=1;"))
-        assertEquals("window.remote=1;", BrowserAdBlocker.getAdguardScriptlets(context))
-
-        BrowserAdBlocker.applyRulePackage(BrowserRulePackage(scriptletsJs = "  "))
-        assertTrue(BrowserAdBlocker.getAdguardScriptlets(context).length > "window.remote=1;".length)
+        assertEquals(bundled, BrowserAdBlocker.getAdguardScriptlets(context))
     }
 
     @Test

@@ -37,7 +37,7 @@
 
     <application
         android:name=".BlockAdsApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -56,10 +56,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <intent-filter>
-                <action android:name="app.pwhs.blockads.ACTION_TOGGLE_SHORTCUT" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
 
@@ -67,6 +63,14 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- Target of the "toggle protection" launcher shortcut. Not exported, so only the
+             launcher (which starts shortcuts as this app) can reach it; MainActivity only
+             toggles protection when it was started through this alias. -->
+        <activity-alias
+            android:name=".ToggleProtectionShortcut"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
 
         <activity
             android:name=".ui.browser.BrowserActivity"
@@ -181,9 +185,7 @@
         </receiver>
 
 
-        <meta-data
-            android:name="io.sentry.dsn"
-            android:value="https://c89904e159a2c44d9ba4b7a2c73ba8aa@o4506280416247808.ingest.us.sentry.io/4506280418279424" />
+        <!-- No io.sentry.dsn here: the DSN comes from BuildConfig.SENTRY_DSN (see build.gradle.kts). -->
 
         <meta-data
             android:name="io.sentry.send-default-pii"

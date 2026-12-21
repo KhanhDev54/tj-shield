@@ -18,6 +18,30 @@ import java.util.zip.ZipInputStream
 object ZipUtils {
 
     /**
+     * Most bytes one archive may expand to. A filter archive holds a bloom filter,
+     * a trie and a few text files; a far larger total means a zip bomb that would
+     * fill the app's storage.
+     */
+    const val MAX_EXTRACTED_BYTES: Long = 256L * 1024 * 1024
+
+    /**
+     * Copies [input] to [output], counting against [budget] (bytes still allowed,
+     * shared across the entries of one archive). Throws once the budget runs out.
+     */
+    fun copyCapped(input: java.io.InputStream, output: java.io.OutputStream, budget: LongArray) {
+        val buf = ByteArray(8 * 1024)
+        while (true) {
+            val len = input.read(buf)
+            if (len < 0) break
+            budget[0] -= len
+            if (budget[0] < 0) {
+                throw ZipExtractionException("Archive expands past $MAX_EXTRACTED_BYTES bytes")
+            }
+            output.write(buf, 0, len)
+        }
+    }
+
+    /**
      * Downloads a ZIP file from [downloadUrl] and extracts its contents into [destDir].
      *
      * - Streams directly from network into ZipInputStream (no intermediate file)
@@ -83,6 +107,7 @@ object ZipUtils {
 
                 // Extract from the downloaded temp file
                 tempZipFile.inputStream().use { fis ->
+                    val budget = longArrayOf(MAX_EXTRACTED_BYTES)
                     ZipInputStream(fis).use { zis ->
                         var entry = zis.nextEntry
                         while (entry != null) {
@@ -101,11 +126,7 @@ object ZipUtils {
                                 ensureDirectory(entryFile.parentFile, createdPaths)
                                 createdPaths.add(entryFile)
                                 BufferedOutputStream(FileOutputStream(entryFile)).use { bos ->
-                                    val buf = ByteArray(4 * 1024)
-                                    var len: Int
-                                    while (zis.read(buf).also { len = it } > 0) {
-                                        bos.write(buf, 0, len)
-                                    }
+                                    copyCapped(zis, bos, budget)
                                 }
                                 extractedFiles.add(entryFile)
                                 Timber.d("Extracted: ${entryFile.name} (${entryFile.length()} bytes)")

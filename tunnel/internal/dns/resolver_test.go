@@ -173,7 +173,6 @@ func TestResolveFallsBackToPlain(t *testing.T) {
 // A user who picked an encrypted protocol must not have queries silently
 // leave in plaintext when that transport fails.
 func TestResolveNoPlaintextFallbackWhenEncrypted(t *testing.T) {
-	t.Skip("known bug: encrypted-protocol failures fall back to plaintext UDP")
 	fallback := startUDP(t, answerA("192.0.2.99"))
 	r := NewResolver(nil)
 	defer r.Shutdown()
