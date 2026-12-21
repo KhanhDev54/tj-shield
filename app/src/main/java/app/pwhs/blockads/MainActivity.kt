@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShortcutIntent(intent: Intent?) {
-        if (isToggleShortcutIntent(intent)) {
+        if (intent != null && isToggleShortcutIntent(intent)) {
             val appPrefs: AppPreferences = getKoin().get()
             val routingMode = runBlocking { appPrefs.routingMode.first() }
 
