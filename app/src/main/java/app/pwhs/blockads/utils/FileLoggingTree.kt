@@ -26,13 +26,24 @@ class FileLoggingTree(context: Context) : Timber.DebugTree() {
             return file
         }
 
+    private val timeFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
+
+    /**
+     * Release builds keep INFO and above on disk. DEBUG and VERBOSE lines carry
+     * queried domains, URLs and rule details, which should not pile up in a file
+     * the user may later export and share.
+     */
+    override fun isLoggable(tag: String?, priority: Int): Boolean =
+        app.pwhs.blockads.BuildConfig.DEBUG || priority >= Log.INFO
+
+    @Synchronized
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         if (app.pwhs.blockads.BuildConfig.DEBUG) {
             super.log(priority, tag, message, t)
         }
 
         try {
-            val timeStamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.getDefault()).format(Date())
+            val timeStamp = timeFormat.format(Date())
             val priorityStr = when (priority) {
                 Log.VERBOSE -> "V"
                 Log.DEBUG -> "D"

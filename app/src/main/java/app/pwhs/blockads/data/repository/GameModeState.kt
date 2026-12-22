@@ -33,6 +33,8 @@ class GameModeState(
     fun update(enabled: Boolean, gamePackages: Set<String>) {
         this.gamePackages = gamePackages
         this.enabled = enabled
+        // A running unblock must not outlive Game Mode or the game's place in the list.
+        unblockEnds.keys.retainAll { enabled && it in gamePackages }
     }
 
     /** True when Game Mode is on and [packageName] is one of the chosen games. */

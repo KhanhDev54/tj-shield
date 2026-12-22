@@ -52,17 +52,19 @@ fun PrivacySection(
                     onCheckedChange = onSetHideFromRecents
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
+                // 2. Crash reporting (only in builds that carry a Sentry DSN)
+                if (app.pwhs.blockads.utils.CrashReportingManager.isAvailable) {
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 
-                // 2. Crash reporting
-                SettingsToggleItem(
-                    iconPainter = painterResource(R.drawable.ic_settings_diagnostics),
-                    iconTint = Color(0xFF64748B),
-                    title = stringResource(id = R.string.settings_crash_reporting_title),
-                    subtitle = stringResource(id = R.string.settings_crash_reporting_subtitle),
-                    isChecked = crashReportingEnabled,
-                    onCheckedChange = onSetCrashReportingEnabled
-                )
+                    SettingsToggleItem(
+                        iconPainter = painterResource(R.drawable.ic_settings_diagnostics),
+                        iconTint = Color(0xFF64748B),
+                        title = stringResource(id = R.string.settings_crash_reporting_title),
+                        subtitle = stringResource(id = R.string.settings_crash_reporting_subtitle),
+                        isChecked = crashReportingEnabled,
+                        onCheckedChange = onSetCrashReportingEnabled
+                    )
+                }
 
                 HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = dividerColor)
 

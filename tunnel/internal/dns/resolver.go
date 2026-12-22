@@ -314,7 +314,11 @@ func (r *Resolver) Resolve(rawQuery []byte) ([]byte, error) {
 		return resp, nil
 	}
 
-	if fallback != "" && fallback != "none" && fallback != primary {
+	// The fallback is a plain-DNS server. Only a plain primary may fall back to
+	// it: when the user picked an encrypted protocol, an attacker on the network
+	// could block that transport (port 443/853) to force queries into the clear,
+	// where they can be read and spoofed. A failed encrypted query fails instead.
+	if protocol == ProtocolPlain && fallback != "" && fallback != "none" && fallback != primary {
 		return r.query(rawQuery, ProtocolPlain, fallback, "")
 	}
 

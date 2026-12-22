@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -124,8 +125,11 @@ class NavigationSmokeTest {
 
         tab(R.string.nav_filter).performClick()
         awaitTabSelected(R.string.nav_filter)
-        openFromList(R.string.custom_rules)
+        compose.onNodeWithContentDescription(str(R.string.wireguard_more_options)).performClick()
+        awaitText(str(R.string.filter_overlap_action))
+        compose.onNodeWithText(str(R.string.filter_overlap_action)).performClick()
         compose.waitUntil(10_000) { !bottomBarShown() }
+        awaitText(str(R.string.filter_overlap_title))
 
         Espresso.pressBack()
         awaitTabSelected(R.string.nav_filter)

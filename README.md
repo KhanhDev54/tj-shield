@@ -1,6 +1,6 @@
 # TJ Shield
 
-TJ Shield chặn quảng cáo, tracker và mã độc cho toàn bộ máy Android bằng VPN cục bộ lọc DNS. Không cần root, không gửi dữ liệu ra ngoài.
+TJ Shield chặn quảng cáo, tracker và mã độc cho toàn bộ máy Android bằng VPN cục bộ lọc DNS. Không cần root. Lọc diễn ra trên máy; danh sách truy vấn DNS và lịch sử duyệt web không được gửi đi. App vẫn liên lạc với một số máy chủ để tải bộ lọc, xem mục [Máy chủ app liên lạc](#máy-chủ-app-liên-lạc).
 
 Điểm khác biệt đang phát triển: **Chế độ Game**. Quảng cáo trong game vẫn bị chặn như bình thường; khi bạn muốn xem quảng cáo có thưởng để nhận vật phẩm, có thể mở chặn trong vài phút, chỉ riêng cho game đó, rồi tự chặn lại.
 
@@ -17,6 +17,22 @@ TJ Shield chặn quảng cáo, tracker và mã độc cho toàn bộ máy Androi
 ### Danh sách SDK quảng cáo game
 
 Khi bật Chế độ Game, các game đã chọn luôn bị chặn tên miền của những SDK quảng cáo phổ biến (AdMob, AppLovin, Unity Ads, ironSource, Liftoff/Vungle, Chartboost, Mintegral, Pangle, Meta Audience Network và một số SDK khác), kể cả khi danh sách lọc đang bật không có. Luật cho phép theo app hoặc luật cho phép chung mà bạn tự đặt vẫn được ưu tiên, và khi tạm mở chặn thì các tên miền này cũng được mở. Danh sách nằm ở [`GameAdSdkDomains.kt`](app/src/main/java/app/pwhs/blockads/data/repository/GameAdSdkDomains.kt).
+
+## Máy chủ app liên lạc
+
+Phần lớn kế thừa từ BlockAds. Các máy chủ `*.pwhs.app` do nhóm BlockAds vận hành, không thuộc TJ Shield.
+
+| Máy chủ | Khi nào | Gửi đi gì |
+| --- | --- | --- |
+| `filter.pwhs.app` | Tải bộ lọc đã biên dịch và luật tên miền, CSS cho trình duyệt | Địa chỉ IP, yêu cầu tải file |
+| `complier.pwhs.app` | Lấy danh sách bộ lọc mặc định; biên dịch bộ lọc người dùng tự thêm | URL các bộ lọc người dùng thêm |
+| Nguồn bộ lọc gốc (GitHub, AdGuard, EasyList...) | Khi bật các danh sách đó | Địa chỉ IP, yêu cầu tải file |
+| Máy chủ DNS người dùng chọn | Mọi truy vấn DNS | Tên miền được truy vấn (mã hóa nếu chọn DoH/DoT/DoQ) |
+| `edge-dns.pwhs.app`, `api.ipify.org`, `icanhazip.com` | Chỉ khi người dùng chạy kiểm tra rò rỉ DNS hoặc xem IP | Địa chỉ IP |
+| `suggestqueries.google.com` | Gợi ý tìm kiếm khi gõ trên thanh địa chỉ của trình duyệt trong app | Chữ đang gõ |
+| Sentry của TJ Shield | Chỉ khi bản build có `SENTRY_DSN` và người dùng bật báo lỗi | Báo cáo crash |
+
+JavaScript chèn vào trang web chỉ lấy từ APK, không tải từ máy chủ nào.
 
 ## Build
 

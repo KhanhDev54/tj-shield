@@ -23,6 +23,10 @@ class GameModeNotifierTest {
     private val state = GameModeState(nowMs = { now })
     private val notifier = GameModeNotifier(app, state, nowMs = { now })
 
+    init {
+        state.update(enabled = true, gamePackages = setOf("com.game"))
+    }
+
     private fun posted() = shadowOf(manager).allNotifications
 
     @Test
@@ -61,6 +65,15 @@ class GameModeNotifierTest {
     fun `block again ends the unblock and removes the notification`() {
         notifier.unblock("com.game")
         notifier.relock("com.game")
+
+        assertFalse(state.isUnblocked("com.game"))
+        assertTrue(posted().isEmpty())
+    }
+
+    @Test
+    fun `unblock does nothing for an app that is no longer a game`() {
+        state.update(enabled = false, gamePackages = setOf("com.game"))
+        notifier.unblock("com.game")
 
         assertFalse(state.isUnblocked("com.game"))
         assertTrue(posted().isEmpty())

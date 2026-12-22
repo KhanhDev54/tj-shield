@@ -61,31 +61,15 @@ object TunnelRuleLoader {
     }
 
     /**
-     * Loads scriptlets JS from the active browser rule package (adguard_scriptlets.js / remote updates).
-     * Global scriptlets only contain universal runtimes; domain-specific scripts (e.g. YouTube)
-     * are isolated to RuleManifest modules.
+     * Loads the scriptlets runtime injected into every filtered HTTPS page.
+     *
+     * Only the copy bundled in the APK is used. A scriptletsJs text in a cached
+     * rule package came from a rule server this app does not control, and the
+     * engine runs it on every page, banking sites included, so it is ignored.
      */
     fun loadScriptletsJs(context: Context): String {
-        val swKiller = runCatching {
-            context.assets.open("browser/service_worker_killer.js").bufferedReader().use { it.readText() }
-        }.getOrDefault("")
-
-        val baseScriptlets = try {
-            val storage = BrowserRuleStorage(context)
-            val pkg = storage.getActivePackage()
-            val raw = pkg.scriptletsJs?.trim()
-            if (raw.isNullOrBlank() || raw.startsWith("http://") || raw.startsWith("https://")) {
-                context.assets.open("browser/adguard_scriptlets.js").bufferedReader().use { it.readText() }
-            } else {
-                raw
-            }
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to load scriptlets JS from storage, trying assets directly")
-            runCatching {
-                context.assets.open("browser/adguard_scriptlets.js").bufferedReader().use { it.readText() }
-            }.getOrDefault("")
-        }
-
+        val swKiller = BundledScripts.read(context, "service_worker_killer.js").orEmpty()
+        val baseScriptlets = BundledScripts.read(context, "adguard_scriptlets.js").orEmpty()
         return listOf(swKiller, baseScriptlets)
             .filter { it.isNotBlank() }
             .joinToString("\n\n")
@@ -99,27 +83,20 @@ object TunnelRuleLoader {
         return try {
             val storage = BrowserRuleStorage(context)
             val pkg = storage.getActivePackage()
-            val ytSanitizer = runCatching {
-                context.assets.open("browser/youtube_sanitizer.js").bufferedReader().use { it.readText() }
-            }.getOrDefault("")
+            val ytSanitizer = BundledScripts.read(context, "youtube_sanitizer.js").orEmpty()
 
-            val modules = pkg.modules.map { mod ->
-                val resolvedScripts = mod.scripts.map { scriptRef ->
-                    if (scriptRef.endsWith(".js")) {
-                        runCatching {
-                            context.assets.open("browser/$scriptRef").bufferedReader().use { it.readText() }
-                        }.getOrDefault(scriptRef)
-                    } else {
-                        scriptRef
-                    }
-                }
+            // Modules carry scripts, mocked responses and header rewrites that the
+            // engine applies inside HTTPS pages, so they always come from the APK.
+            // A cached package from the rule server keeps its domain lists only.
+            val modules = storage.loadDefaultPackage().modules.map { mod ->
+                val resolvedScripts = BundledScripts.resolve(context, mod.scripts)
                 if (mod.id == "youtube" && resolvedScripts.none { it.contains("__blockads_yt_sanitizer_injected") } && ytSanitizer.isNotBlank()) {
                     mod.copy(scripts = listOf(ytSanitizer) + resolvedScripts)
                 } else {
                     mod.copy(scripts = resolvedScripts)
                 }
             }
-            val manifestPkg = pkg.copy(modules = modules)
+            val manifestPkg = pkg.copy(modules = modules, scriptletsJs = null)
             kotlinx.serialization.json.Json.encodeToString(
                 app.pwhs.blockads.ui.browser.rules.BrowserRulePackage.serializer(),
                 manifestPkg
@@ -148,47 +125,22 @@ object TunnelRuleLoader {
     }
 
     /**
-     * Reads modules.json, resolves any bundled script names,
-     * and returns the JSON string.
+     * Reads the bundled modules.json, resolves its script names to the bundled
+     * scripts, and returns the JSON string.
+     *
+     * A modules.json cached from the rule server is not used: its scripts, mocked
+     * responses and header rewrites run inside every filtered HTTPS page, and that
+     * server is outside this app's control. Module changes ship with app releases.
      */
     fun loadModulesJson(context: Context, @Suppress("UNUSED_PARAMETER") filterModulesPath: String? = null): String {
         return try {
             val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; isLenient = true }
-            val assetRaw = runCatching {
-                context.assets.open("browser/modules.json").bufferedReader().use { it.readText() }
-            }.getOrDefault("")
-            val cachedFile = java.io.File(context.filesDir, "browser_rules/modules.json")
-            val cachedRaw = if (cachedFile.exists() && cachedFile.length() > 0) {
-                runCatching { cachedFile.readText() }.getOrDefault("")
-            } else {
-                ""
-            }
-
-            val assetPkg = if (assetRaw.isNotBlank()) {
-                runCatching { json.decodeFromString<app.pwhs.blockads.data.models.ModulesPackage>(assetRaw) }.getOrNull()
-            } else null
-            val cachedPkg = if (cachedRaw.isNotBlank()) {
-                runCatching { json.decodeFromString<app.pwhs.blockads.data.models.ModulesPackage>(cachedRaw) }.getOrNull()
-            } else null
-
-            val pkg = when {
-                cachedPkg != null && assetPkg != null -> if (assetPkg.version >= cachedPkg.version) assetPkg else cachedPkg
-                assetPkg != null -> assetPkg
-                cachedPkg != null -> cachedPkg
-                else -> return ""
-            }
+            val assetRaw = BundledScripts.readAsset(context, "browser/modules.json").orEmpty()
+            if (assetRaw.isBlank()) return ""
+            val pkg = json.decodeFromString<app.pwhs.blockads.data.models.ModulesPackage>(assetRaw)
 
             val resolvedModules = pkg.modules.map { mod ->
-                val resolvedScripts = mod.scripts.map { scriptRef ->
-                    if (scriptRef.endsWith(".js")) {
-                        runCatching {
-                            context.assets.open("browser/$scriptRef").bufferedReader().use { it.readText() }
-                        }.getOrDefault(scriptRef)
-                    } else {
-                        scriptRef
-                    }
-                }
-                mod.copy(scripts = resolvedScripts)
+                mod.copy(scripts = BundledScripts.resolve(context, mod.scripts))
             }
 
             json.encodeToString(

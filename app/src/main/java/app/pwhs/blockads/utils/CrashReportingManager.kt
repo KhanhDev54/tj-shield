@@ -8,6 +8,13 @@ import java.io.File
 
 object CrashReportingManager {
 
+    /**
+     * Crash reporting needs a DSN for TJ Shield's own Sentry project, set at build
+     * time. Without one nothing can be sent, and the option is not offered.
+     */
+    val isAvailable: Boolean
+        get() = app.pwhs.blockads.BuildConfig.SENTRY_DSN.isNotBlank()
+
     fun toggleSentry(context: Context, isEnabled: Boolean) {
         if (isEnabled) {
             enableSentry(context)
@@ -17,8 +24,10 @@ object CrashReportingManager {
     }
 
     private fun enableSentry(context: Context) {
+        if (!isAvailable) return
         if (!Sentry.isEnabled()) {
             SentryAndroid.init(context) { options ->
+                options.dsn = app.pwhs.blockads.BuildConfig.SENTRY_DSN
                 options.isEnableAutoSessionTracking = true
             }
             Timber.i("Sentry has been ENABLED by user opt-in.")

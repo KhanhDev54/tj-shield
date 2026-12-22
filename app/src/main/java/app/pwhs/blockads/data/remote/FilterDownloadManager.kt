@@ -131,6 +131,7 @@ class FilterDownloadManager(
             // Extract every entry to a staging file first, so a corrupt zip never truncates
             // the filter that is already cached and in use.
             val staged = linkedMapOf<File, File>()
+            val budget = longArrayOf(app.pwhs.blockads.utils.ZipUtils.MAX_EXTRACTED_BYTES)
             java.util.zip.ZipFile(tempZip).use { zip ->
                 val entries = zip.entries()
                 while (entries.hasMoreElements()) {
@@ -148,7 +149,7 @@ class FilterDownloadManager(
                         staged[out] = stage
                         zip.getInputStream(entry).use { input ->
                             FileOutputStream(stage).use { output ->
-                                input.copyTo(output)
+                                app.pwhs.blockads.utils.ZipUtils.copyCapped(input, output, budget)
                             }
                         }
                     }

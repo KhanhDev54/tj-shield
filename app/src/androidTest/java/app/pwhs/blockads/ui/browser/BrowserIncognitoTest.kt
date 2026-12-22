@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
+import app.pwhs.blockads.R
 import app.pwhs.blockads.waitUntil
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -74,8 +75,8 @@ class BrowserIncognitoTest {
     fun clearDataFromTheMenuClearsCookiesAndWebStorage() {
         storePageData()
 
-        compose.onNodeWithContentDescription("Menu").performClick()
-        compose.onNodeWithText("Xóa cache").performScrollTo().performClick()
+        compose.onNodeWithContentDescription(browser.context.getString(R.string.browser_action_menu)).performClick()
+        compose.onNodeWithText(browser.context.getString(R.string.browser_action_clear_cache)).performScrollTo().performClick()
 
         waitUntil("cookies to be cleared", 5_000) { cookie() == null }
         browser.load("/")
