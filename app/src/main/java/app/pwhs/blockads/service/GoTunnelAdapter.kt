@@ -8,6 +8,7 @@ import app.pwhs.blockads.R
 import app.pwhs.blockads.data.dao.DnsLogDao
 import app.pwhs.blockads.data.entities.DnsLogEntry
 import app.pwhs.blockads.data.repository.FilterListRepository
+import app.pwhs.blockads.data.repository.GameAdSdkDomains
 import app.pwhs.blockads.utils.AppNameResolver
 import app.pwhs.blockads.utils.BlocklistInfo
 import kotlinx.coroutines.CoroutineScope
@@ -91,13 +92,24 @@ class GoTunnelAdapter(
             override fun getBlockReason(domain: String): String = filterRepo.getBlockReason(domain)
             override fun hasCustomRule(domain: String): Long = filterRepo.hasCustomRule(domain)
         })
-        engine.setAppDomainChecker(AppDomainChecker { domain, appName ->
-            // A game unblocked for a moment from the Game Mode notification
-            // skips ad lists and custom rules, so a rewarded ad can load, but
-            // security lists still apply.
-            if (appName.isNotEmpty() && isGameUnblocked(appName)) APP_RULE_ALLOW_KEEP_SECURITY
-            else filterRepo.checkAppRule(domain, appName)
-        })
+        engine.setAppDomainChecker(AppDomainChecker { domain, appName -> checkAppRule(domain, appName) })
+    }
+
+    private fun checkAppRule(domain: String, appName: String): Long {
+        // A game unblocked for a moment from the Game Mode notification
+        // skips ad lists and custom rules, so a rewarded ad can load, but
+        // security lists still apply.
+        if (appName.isNotEmpty() && isGameUnblocked(appName)) return APP_RULE_ALLOW_KEEP_SECURITY
+        val rule = filterRepo.checkAppRule(domain, appName)
+        if (rule != APP_RULE_NONE || appName.isEmpty()) return rule
+        // Games in Game Mode lose their ad SDK domains even when no enabled
+        // filter list has them. A per-app rule or a global allow rule the
+        // user set for the domain still wins.
+        return if (
+            GameAdSdkDomains.matches(domain) &&
+            isGameApp(appName) &&
+            filterRepo.hasCustomRule(domain) != 0L
+        ) APP_RULE_BLOCK else rule
     }
 
     private fun setupUidResolver() {
@@ -548,6 +560,10 @@ class GoTunnelAdapter(
     companion object {
         /** tunnel.AppRuleAllowKeepSecurity: skip ad lists and custom rules, keep security lists. */
         internal const val APP_RULE_ALLOW_KEEP_SECURITY = 2L
+
+        /** AppDomainChecker results the engine reads as no per-app rule, and as block. */
+        private const val APP_RULE_NONE = -1L
+        private const val APP_RULE_BLOCK = 1L
 
         private fun dnsQueryTypeToString(type: Int): String = when (type) {
             1 -> "A"; 28 -> "AAAA"; 5 -> "CNAME"; 65 -> "HTTPS"; else -> "OTHER"

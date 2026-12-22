@@ -10,9 +10,13 @@ TJ Shield chặn quảng cáo, tracker và mã độc cho toàn bộ máy Androi
 | --- | --- | --- |
 | 0 | Nhập mã nguồn BlockAds, đổi tên thành TJ Shield | Xong |
 | 1 | Luật cho phép/chặn theo app có hạn giờ | Đang làm |
-| 2 | TTL ngắn cho phản hồi bị chặn của app game (engine Go) | Chưa |
-| 3 | Giao diện Chế độ Game, thông báo gợi ý, Quick Settings tile | Chưa |
-| 4 | Bộ tên miền SDK quảng cáo và thử trên game thật | Chưa |
+| 2 | TTL ngắn cho phản hồi bị chặn của app game (engine Go) | Xong |
+| 3 | Giao diện Chế độ Game, thông báo gợi ý, Quick Settings tile | Xong |
+| 4 | Bộ tên miền SDK quảng cáo và thử trên game thật | Đang làm (đã có danh sách, chưa thử trên game thật) |
+
+### Danh sách SDK quảng cáo game
+
+Khi bật Chế độ Game, các game đã chọn luôn bị chặn tên miền của những SDK quảng cáo phổ biến (AdMob, AppLovin, Unity Ads, ironSource, Liftoff/Vungle, Chartboost, Mintegral, Pangle, Meta Audience Network và một số SDK khác), kể cả khi danh sách lọc đang bật không có. Luật cho phép theo app hoặc luật cho phép chung mà bạn tự đặt vẫn được ưu tiên, và khi tạm mở chặn thì các tên miền này cũng được mở. Danh sách nằm ở [`GameAdSdkDomains.kt`](app/src/main/java/app/pwhs/blockads/data/repository/GameAdSdkDomains.kt).
 
 ## Máy chủ app liên lạc
 
