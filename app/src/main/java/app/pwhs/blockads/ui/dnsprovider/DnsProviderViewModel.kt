@@ -66,7 +66,9 @@ class DnsProviderViewModel(
         val isCustom = providerId == AppPreferences.CUSTOM_DNS_PROVIDER_ID ||
                 (providerId == null && DnsProviders.getByIp(upstream) == null)
 
-        val activeProvider = if (isCustom) null else DnsProviders.getById(providerId ?: "")
+        val activeProvider = if (isCustom) null else {
+            if (providerId == null) DnsProviders.getByIp(upstream) else DnsProviders.getById(providerId)
+        }
         val providerName = activeProvider?.name ?: if (isCustom) "Custom DNS" else "System Default"
 
         val endpoint = when (protocol) {
@@ -88,7 +90,7 @@ class DnsProviderViewModel(
         DnsProviderUiState(
             selectedTab = tab,
             selectedCategory = category,
-            selectedProviderId = if (isCustom) null else providerId,
+            selectedProviderId = if (isCustom) null else providerId ?: activeProvider?.id,
             activeProviderName = providerName,
             activeProtocol = protocol,
             activeEndpoint = endpoint,

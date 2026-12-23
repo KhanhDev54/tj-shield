@@ -116,13 +116,15 @@ func (e *Engine) startWireGuard(tunFile *os.File, wgConfigJSON string) error {
 			e.applySplitDNS(wgCfg.Interface.DNS[0])
 		}
 		e.mu.Lock()
-		if e.resolver != nil {
+		// An encrypted resolver needs the server the user picked: the config's
+		// DNS address would fail its certificate check.
+		if protocol := ParseProtocol(e.protocol); e.resolver != nil && protocol == ProtocolPlain {
 			primary := wgCfg.Interface.DNS[0]
 			fallback := ""
 			if len(wgCfg.Interface.DNS) > 1 {
 				fallback = wgCfg.Interface.DNS[1]
 			}
-			e.resolver.Configure(ParseProtocol(e.protocol), primary, fallback, e.dohURL)
+			e.resolver.Configure(protocol, primary, fallback, e.dohURL)
 			logf("WireGuard upstream DNS configured: primary=%s, fallback=%s", primary, fallback)
 		}
 		e.mu.Unlock()

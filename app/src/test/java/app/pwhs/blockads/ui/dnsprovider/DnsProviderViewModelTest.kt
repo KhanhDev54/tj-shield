@@ -92,6 +92,15 @@ class DnsProviderViewModelTest {
     }
 
     @Test
+    fun `untouched settings show the default provider, not system DNS`() = runTest {
+        protocol.value = DnsProtocol.DOH
+        hot()
+        assertEquals("quad9", vm.state.value.selectedProviderId)
+        assertEquals(DnsProviders.QUAD9.name, vm.state.value.activeProviderName)
+        assertFalse(vm.state.value.isCustomDns)
+    }
+
+    @Test
     fun `selecting a DoH provider stores its url and restarts`() = runTest {
         hot()
         vm.onIntent(DnsProviderUiIntent.SelectProvider(DnsProviders.CLOUDFLARE))
