@@ -155,6 +155,15 @@ jobs:
           name: tunnel-aar
           path: build/tunnel
 
+      - name: Cache Robolectric runtimes
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('scripts/fetch_robolectric_runtimes.sh') }}
+
+      - name: Fetch Robolectric runtimes
+        run: scripts/fetch_robolectric_runtimes.sh
+
       - name: Run unit tests & coverage
         run: |
           TUNNEL_ARG=""
