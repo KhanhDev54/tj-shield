@@ -99,7 +99,7 @@ class FilterDetailViewModel(
             val f = filter.value ?: return@launch
             _isUpdating.value = true
             
-            // Re-compile custom filters via backend API, else just download built-in files normally
+            // Built-in lists fall back to the BlockAds server when their publisher is down
             val result = if (f.isBuiltIn) {
                 filterRepo.updateSingleFilter(f)
             } else {

@@ -11,6 +11,7 @@ import app.pwhs.blockads.data.remote.api.CustomFilterException
 import app.pwhs.blockads.utils.ZipUtils
 import app.pwhs.blockads.worker.FilterCompileWorker
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -224,12 +225,19 @@ class CustomFilterManager(
 
             Timber.d("Edited custom filter: $finalName, newUrl=$trimmedUrl")
             Result.success(updated)
-        } catch (e: CustomFilterException) {
-            Timber.e(e, "Custom filter API error on edit")
-            Result.failure(e)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Timber.e(e, "Failed to edit custom filter")
-            Result.failure(CustomFilterException("Failed to edit filter: ${e.message}", e))
+            Timber.w(e, "Server build failed on edit, compiling on device")
+            val url = newUrl.trim()
+            localCompiler.recompileOrUpdateLocally(
+                filter.copy(
+                    name = newName.trim().ifEmpty { filter.name },
+                    url = url,
+                    originalUrl = url,
+                    category = newCategory?.trim()?.ifBlank { null } ?: filter.category
+                )
+            )
         }
     }
 
@@ -278,9 +286,11 @@ class CustomFilterManager(
 
                 Timber.d("Updated custom filter: ${filter.name}, rules=$ruleCount")
                 Result.success(updated)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Timber.e(e, "Failed to update custom filter: ${filter.name}")
-                Result.failure(CustomFilterException("Update failed: ${e.message}", e))
+                Timber.w(e, "Server build failed for ${filter.name}, compiling on device")
+                localCompiler.recompileOrUpdateLocally(filter)
             }
         }
 
