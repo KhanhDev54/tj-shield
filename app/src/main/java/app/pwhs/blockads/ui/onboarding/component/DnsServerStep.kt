@@ -38,11 +38,11 @@ import app.pwhs.blockads.data.entities.DnsProvider
 import app.pwhs.blockads.data.entities.DnsProviders
 
 private val ONBOARDING_DNS_PROVIDERS = listOf(
-    DnsProviders.SYSTEM,
+    DnsProviders.RECOMMENDED,
     DnsProviders.ADGUARD,
     DnsProviders.CLOUDFLARE,
     DnsProviders.GOOGLE,
-    DnsProviders.QUAD9,
+    DnsProviders.SYSTEM,
 )
 
 @Composable
@@ -96,7 +96,7 @@ fun DnsServerStep(
                         DnsProviderCard(
                             provider = provider,
                             isSelected = selectedProvider.id == provider.id,
-                            isRecommended = provider.id == DnsProviders.SYSTEM.id,
+                            isRecommended = provider.id == DnsProviders.RECOMMENDED.id,
                             onClick = { onProviderSelect(provider) },
                             modifier = Modifier
                                 .weight(1f)
@@ -116,7 +116,7 @@ fun DnsServerStep(
                 DnsProviderCard(
                     provider = provider,
                     isSelected = selectedProvider.id == provider.id,
-                    isRecommended = provider.id == DnsProviders.SYSTEM.id,
+                    isRecommended = provider.id == DnsProviders.RECOMMENDED.id,
                     onClick = { onProviderSelect(provider) }
                 )
                 if (index < ONBOARDING_DNS_PROVIDERS.size - 1) {

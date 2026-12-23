@@ -17,7 +17,7 @@ class OnboardingViewModel(
     application: Application
 ) : AndroidViewModel(application) {
 
-    private val _selectedDnsProvider = MutableStateFlow(DnsProviders.SYSTEM)
+    private val _selectedDnsProvider = MutableStateFlow(DnsProviders.RECOMMENDED)
     val selectedDnsProvider: StateFlow<DnsProvider> = _selectedDnsProvider.asStateFlow()
 
     fun selectDnsProvider(provider: DnsProvider) {

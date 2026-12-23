@@ -78,7 +78,7 @@ class AppPreferencesTest {
             assertTrue(filterHttp3.first())
             assertEquals(AppPreferences.DEFAULT_UPSTREAM_DNS, upstreamDns.first())
             assertEquals(AppPreferences.DEFAULT_FALLBACK_DNS, fallbackDns.first())
-            assertEquals(DnsProtocol.PLAIN, dnsProtocol.first())
+            assertEquals(DnsProtocol.DOH, dnsProtocol.first())
             assertEquals(AppPreferences.DEFAULT_DOH_URL, dohUrl.first())
             assertNull(dnsProviderId.first())
             assertEquals(AppPreferences.DNS_RESPONSE_CUSTOM_IP, dnsResponseType.first())

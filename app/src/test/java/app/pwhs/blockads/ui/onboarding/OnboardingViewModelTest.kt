@@ -34,8 +34,12 @@ class OnboardingViewModelTest {
     fun tearDown() = unmockkAll()
 
     @Test
-    fun `default DNS is system DNS`() {
-        assertEquals(DnsProviders.SYSTEM, vm.selectedDnsProvider.value)
+    fun `finishing without picking a DNS server saves encrypted DNS`() = runTest {
+        assertEquals(DnsProviders.RECOMMENDED, vm.selectedDnsProvider.value)
+        vm.completeOnboarding()
+        coVerify { appPrefs.setDnsProviderId("quad9") }
+        coVerify { appPrefs.setDnsProtocol(DnsProtocol.DOH) }
+        coVerify { appPrefs.setDohUrl("https://dns.quad9.net/dns-query") }
     }
 
     @Test
