@@ -151,7 +151,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domaine.com/, address=/domaine.com/0.0.0.0</string>
     <string name="filter_format_tld_title">Jokers TLD</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (Listes TLD de spam)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Compilé sur l\'appareil via le moteur Go (règles DNS uniquement, 100% hors ligne)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Compilé sur l\'appareil via le moteur Go</string>
     <string name="filter_build_mode_server_desc">Génération accélérée dans le cloud avec masquage d\'éléments CSS et scriptlets</string>
     <string name="filter_paste_clipboard">Coller depuis le presse-papiers</string>
     <string name="filter_merge_badge">Fusion de %1$d listes de filtres en une seule</string>

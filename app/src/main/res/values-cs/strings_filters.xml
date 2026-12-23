@@ -187,7 +187,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domain.com/, address=/domain.com/0.0.0.0</string>
     <string name="filter_format_tld_title">Zástupné znaky TLD</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (seznamy spamových TLD)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Zkompilováno v zařízení pomocí Go engine (pouze pravidla DNS, 100% offline)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Zkompilováno v zařízení pomocí Go engine</string>
     <string name="filter_build_mode_server_desc">Cloudem urychlené sestavení se skrýváním prvků CSS a scriptlety</string>
     <string name="filter_paste_clipboard">Vložit ze schránky</string>
     <string name="filter_merge_badge">Sloučení %1$d seznamů filtrů do jednoho</string>
