@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">מופעל</string>
     <string name="game_mode_tile_off">כבוי</string>
     <string name="game_mode_protection_off_hint">מצב משחק פועל רק כשההגנה מופעלת. הפעל אותה במסך הבית.</string>
+    <string name="game_mode_background_title">ניתוק הרשת ברקע</string>
+    <string name="game_mode_background_desc">המשחק מתנתק מהרשת דקה אחרי שיוצאים ממנו ומתחבר שוב כשפותחים אותו. ההתראות שלו עלולות להתעכב או לא להגיע.</string>
+    <string name="game_mode_background_access_hint">נדרשת גישה לנתוני שימוש כדי לדעת איזה משחק מוצג במסך. עד שתינתן, המשחקים נשארים מחוברים.</string>
 </resources>

@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">已开启</string>
     <string name="game_mode_tile_off">已关闭</string>
     <string name="game_mode_protection_off_hint">游戏模式仅在保护开启时生效。请在主屏幕开启保护。</string>
+    <string name="game_mode_background_title">后台断网</string>
+    <string name="game_mode_background_desc">离开游戏 1 分钟后将断开其网络，再次打开时恢复。游戏通知可能会延迟或收不到。</string>
+    <string name="game_mode_background_access_hint">需要“使用情况访问权限”才能知道哪个游戏正在屏幕上。授权之前，游戏会保持联网。</string>
 </resources>

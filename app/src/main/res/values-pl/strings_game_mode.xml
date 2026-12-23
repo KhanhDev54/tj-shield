@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Wł.</string>
     <string name="game_mode_tile_off">Wył.</string>
     <string name="game_mode_protection_off_hint">Tryb gry działa tylko przy włączonej ochronie. Włącz ją na ekranie głównym.</string>
+    <string name="game_mode_background_title">Odcinaj sieć w tle</string>
+    <string name="game_mode_background_desc">Gra traci sieć minutę po wyjściu z niej i odzyskuje ją po otwarciu. Jej powiadomienia mogą się spóźniać lub nie docierać.</string>
+    <string name="game_mode_background_access_hint">Potrzebny jest dostęp do danych o użyciu, aby wiedzieć, która gra jest na ekranie. Bez niego gry zachowują sieć.</string>
 </resources>

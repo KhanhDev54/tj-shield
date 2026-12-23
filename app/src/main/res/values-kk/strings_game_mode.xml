@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Қосулы</string>
     <string name="game_mode_tile_off">Өшірулі</string>
     <string name="game_mode_protection_off_hint">Ойын режимі қорғаныс қосулы кезде ғана жұмыс істейді. Оны басты экраннан қосыңыз.</string>
+    <string name="game_mode_background_title">Фонда желіні өшіру</string>
+    <string name="game_mode_background_desc">Ойыннан шыққаннан кейін 1 минуттан соң оның желісі өшеді, ашқанда қайта қосылады. Хабарландырулары кешігуі немесе келмеуі мүмкін.</string>
+    <string name="game_mode_background_access_hint">Экранда қай ойын тұрғанын білу үшін пайдалану деректеріне рұқсат керек. Рұқсат берілгенше ойындардың желісі өшпейді.</string>
 </resources>

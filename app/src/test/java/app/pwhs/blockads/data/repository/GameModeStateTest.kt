@@ -44,6 +44,18 @@ class GameModeStateTest {
     }
 
     @Test
+    fun `the background cut needs both game mode and its own switch`() {
+        val state = GameModeState()
+        assertFalse(state.backgroundCutActive.value)
+        state.update(enabled = true, gamePackages = setOf("com.game"))
+        assertFalse(state.backgroundCutActive.value)
+        state.update(enabled = true, gamePackages = setOf("com.game"), blockBackgroundNetwork = true)
+        assertTrue(state.backgroundCutActive.value)
+        state.update(enabled = false, gamePackages = setOf("com.game"), blockBackgroundNetwork = true)
+        assertFalse(state.backgroundCutActive.value)
+    }
+
+    @Test
     fun `unblock lasts for the given time and relock ends it`() {
         var now = 1_000L
         val state = GameModeState(nowMs = { now })

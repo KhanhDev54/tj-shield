@@ -43,6 +43,8 @@ class GoTunnelAdapterFixture {
     var recordLogs = true
     val gameApps = mutableSetOf<String>()
     val unblockedGames = mutableSetOf<String>()
+    val cutGames = mutableSetOf<String>()
+    var gameCutActive = false
     val adBlockedGames: MutableList<String> = Collections.synchronizedList(mutableListOf())
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val tunFd: ParcelFileDescriptor = mockk { every { fd } returns 42 }
@@ -83,6 +85,8 @@ class GoTunnelAdapterFixture {
         isGameApp = { it in gameApps },
         isGameUnblocked = { it in unblockedGames },
         onGameAdBlocked = { adBlockedGames += it },
+        gameCutActive = { gameCutActive },
+        isGameCut = { it in cutGames },
     )
 
     fun installApp(packageName: String, uid: Int, label: String = packageName) {

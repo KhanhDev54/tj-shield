@@ -70,6 +70,7 @@ class RootProxyServiceShellTest {
         every { gameMode } returns mockk {
             every { enabled } returns flowOf(false)
             every { selectedPackages } returns flowOf(null)
+            every { blockBackgroundNetwork } returns flowOf(false)
         }
         coEvery { getWhitelistedAppsSnapshot() } answers { whitelist }
     }

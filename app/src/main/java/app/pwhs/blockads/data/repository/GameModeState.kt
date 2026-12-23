@@ -4,6 +4,9 @@ import app.pwhs.blockads.data.datastore.prefs.GameModePreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.onStart
@@ -30,9 +33,15 @@ class GameModeState(
     var gamePackages: Set<String> = emptySet()
         private set
 
-    fun update(enabled: Boolean, gamePackages: Set<String>) {
+    private val _backgroundCutActive = MutableStateFlow(false)
+
+    /** True when Game Mode is on and games must lose the network in the background. */
+    val backgroundCutActive: StateFlow<Boolean> = _backgroundCutActive.asStateFlow()
+
+    fun update(enabled: Boolean, gamePackages: Set<String>, blockBackgroundNetwork: Boolean = false) {
         this.gamePackages = gamePackages
         this.enabled = enabled
+        _backgroundCutActive.value = enabled && blockBackgroundNetwork
         // A running unblock must not outlive Game Mode or the game's place in the list.
         unblockEnds.keys.retainAll { enabled && it in gamePackages }
     }
@@ -85,15 +94,16 @@ class GameModeState(
             combine(
                 prefs.enabled,
                 prefs.selectedPackages,
+                prefs.blockBackgroundNetwork,
                 packageChanges.onStart { emit(Unit) },
-            ) { on, selected, _ -> on to selected }
-                .collect { (on, selected) ->
+            ) { on, selected, cutBackground, _ -> Triple(on, selected, cutBackground) }
+                .collect { (on, selected, cutBackground) ->
                     val packages = selected ?: if (on) {
                         withContext(Dispatchers.IO) { detector.installedGamePackages().toSet() }
                     } else {
                         emptySet()
                     }
-                    update(on, packages)
+                    update(on, packages, cutBackground)
                 }
         }
     }

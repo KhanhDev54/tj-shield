@@ -73,6 +73,7 @@ class AdBlockVpnServiceShellTest {
         every { gameMode } returns mockk {
             every { enabled } returns flowOf(false)
             every { selectedPackages } returns flowOf(null)
+            every { blockBackgroundNetwork } returns flowOf(false)
         }
         every { dnsProviderId } returns flowOf("cloudflare")
         every { splitDnsZones } returns flowOf("")

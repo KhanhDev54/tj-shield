@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Ativado</string>
     <string name="game_mode_tile_off">Desativado</string>
     <string name="game_mode_protection_off_hint">O modo jogo só funciona com a proteção ativada. Ative-a na tela inicial.</string>
+    <string name="game_mode_background_title">Cortar a rede em segundo plano</string>
+    <string name="game_mode_background_desc">O jogo fica sem rede 1 minuto depois que você sai e volta a ter rede ao ser aberto. As notificações dele podem atrasar ou não chegar.</string>
+    <string name="game_mode_background_access_hint">Precisa do acesso ao uso para saber qual jogo está na tela. Até você conceder, os jogos continuam com rede.</string>
 </resources>

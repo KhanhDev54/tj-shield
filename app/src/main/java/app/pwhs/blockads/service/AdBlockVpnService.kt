@@ -153,6 +153,12 @@ class AdBlockVpnService : VpnService() {
         tunnelBuilder = VpnTunnelBuilder(this, appPrefs)
         engineCoordinator = VpnEngineCoordinator(this, appPrefs, filterRepo, firewallRuleDao)
 
+        val gameCutter = GameBackgroundCutter(
+            scope = serviceScope,
+            state = gameModeState,
+            timeOffScreenMs = ForegroundAppTracker(queryEvents = ScreenEventReader(this)::read)::timeOffScreenMs,
+            onVerdictChanged = { goTunnelAdapter.refreshFirewall() },
+        )
         goTunnelAdapter = GoTunnelAdapter(
             context = this,
             filterRepo = filterRepo,
@@ -164,6 +170,8 @@ class AdBlockVpnService : VpnService() {
             isGameApp = gameModeState::isGameApp,
             isGameUnblocked = gameModeState::isUnblocked,
             onGameAdBlocked = gameModeNotifier::onAdBlocked,
+            gameCutActive = { gameModeState.backgroundCutActive.value },
+            isGameCut = gameCutter::isCut,
         )
         activeTunnelAdapter = goTunnelAdapter
 
@@ -225,6 +233,9 @@ class AdBlockVpnService : VpnService() {
         )
         connectionSupervisor.initializeNetworkMonitor()
 
+        serviceScope.launch {
+            gameModeState.backgroundCutActive.collect { goTunnelAdapter.refreshFirewall() }
+        }
         serviceScope.launch {
             appPrefs.recordDnsLogs.collect { enabled ->
                 isRecordDnsLogsEnabled = enabled

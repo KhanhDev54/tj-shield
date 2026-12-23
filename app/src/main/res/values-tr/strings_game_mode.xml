@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Açık</string>
     <string name="game_mode_tile_off">Kapalı</string>
     <string name="game_mode_protection_off_hint">Oyun Modu yalnızca koruma açıkken çalışır. Korumayı ana ekrandan açın.</string>
+    <string name="game_mode_background_title">Arka planda ağı kes</string>
+    <string name="game_mode_background_desc">Oyundan çıktıktan 1 dakika sonra ağı kesilir, açınca geri gelir. Bildirimleri gecikebilir veya hiç gelmeyebilir.</string>
+    <string name="game_mode_background_access_hint">Ekranda hangi oyunun olduğunu bilmek için kullanım verilerine erişim gerekir. İzin verene kadar oyunların ağı kesilmez.</string>
 </resources>

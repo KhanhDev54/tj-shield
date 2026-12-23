@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Aktif</string>
     <string name="game_mode_tile_off">Nonaktif</string>
     <string name="game_mode_protection_off_hint">Mode Game hanya berfungsi saat perlindungan aktif. Aktifkan dari layar utama.</string>
+    <string name="game_mode_background_title">Putuskan jaringan di latar belakang</string>
+    <string name="game_mode_background_desc">Game kehilangan jaringan 1 menit setelah Anda meninggalkannya dan tersambung lagi saat dibuka. Notifikasinya bisa terlambat atau tidak masuk.</string>
+    <string name="game_mode_background_access_hint">Perlu Akses penggunaan untuk mengetahui game yang ada di layar. Sebelum diizinkan, game tetap memiliki jaringan.</string>
 </resources>

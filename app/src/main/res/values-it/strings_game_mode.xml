@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Attivo</string>
     <string name="game_mode_tile_off">Disattivo</string>
     <string name="game_mode_protection_off_hint">La modalità gioco funziona solo con la protezione attiva. Attivala dalla schermata principale.</string>
+    <string name="game_mode_background_title">Blocca la rete in background</string>
+    <string name="game_mode_background_desc">Un gioco perde la rete 1 minuto dopo che lo lasci e la recupera quando lo apri. Le sue notifiche possono arrivare in ritardo o non arrivare.</string>
+    <string name="game_mode_background_access_hint">Serve l’accesso ai dati di utilizzo per sapere quale gioco è sullo schermo. Finché non lo concedi, i giochi mantengono la rete.</string>
 </resources>

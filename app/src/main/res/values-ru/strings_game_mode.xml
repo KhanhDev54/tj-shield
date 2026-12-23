@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Вкл.</string>
     <string name="game_mode_tile_off">Выкл.</string>
     <string name="game_mode_protection_off_hint">Игровой режим работает только при включённой защите. Включите её на главном экране.</string>
+    <string name="game_mode_background_title">Отключать сеть в фоне</string>
+    <string name="game_mode_background_desc">Игра теряет сеть через 1 минуту после выхода из неё и снова получает её при открытии. Её уведомления могут опаздывать или не приходить.</string>
+    <string name="game_mode_background_access_hint">Нужен доступ к истории использования, чтобы знать, какая игра на экране. Пока его нет, сеть у игр не отключается.</string>
 </resources>

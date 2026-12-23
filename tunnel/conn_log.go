@@ -78,25 +78,36 @@ var uidPackageCache sync.Map // int -> string
 
 // flowFirewallCache memoizes 5-tuple → blocked bool so packet-routed modes
 // (e.g. WireGuard) only resolve the owning app once per flow.
-var flowFirewallCache sync.Map // string -> bool
+var flowFirewallCache sync.Map // string -> flowVerdict
+
+// flowVerdict is a firewall decision together with the app it was made for.
+type flowVerdict struct {
+	pkg     string
+	blocked bool
+}
 
 // isFlowFirewalled enforces per-app firewall rules at L4 (TCP/UDP) using
 // int/string-only UID→package resolution so apps using hard-coded IPs
 // (e.g. Telegram) or DoH cannot bypass DNS-only firewalling.
 func (e *Engine) isFlowFirewalled(flow flowID, protocol int) bool {
+	return e.flowFirewallVerdict(flow, protocol).blocked
+}
+
+func (e *Engine) flowFirewallVerdict(flow flowID, protocol int) flowVerdict {
 	if !e.firewallEnabled.Load() || e.firewallChecker == nil {
-		return false
+		return flowVerdict{}
 	}
 	cacheKey := fmt.Sprintf("%d|%s:%d|%s:%d", protocol, flow.appIP, flow.appPort, flow.serverIP, flow.serverPort)
 	if cached, ok := flowFirewallCache.Load(cacheKey); ok {
-		return cached.(bool)
+		return cached.(flowVerdict)
 	}
 	pkg := e.appNameForFlow(flow, protocol)
 	if pkg == "" {
-		return false
+		return flowVerdict{}
 	}
 	blocked := e.firewallChecker.ShouldBlock(pkg)
-	flowFirewallCache.Store(cacheKey, blocked)
+	verdict := flowVerdict{pkg: pkg, blocked: blocked}
+	flowFirewallCache.Store(cacheKey, verdict)
 	if blocked {
 		protoName := "TCP"
 		if protocol == ProtocolUDP {
@@ -111,7 +122,7 @@ func (e *Engine) isFlowFirewalled(flow flowID, protocol int) bool {
 			go cb.OnDNSQuery(dest, true, 65, 0, pkg, dest, "firewall")
 		}
 	}
-	return blocked
+	return verdict
 }
 
 func (e *Engine) reportBlockedFlow(flow flowID, protocol int, reason string) {

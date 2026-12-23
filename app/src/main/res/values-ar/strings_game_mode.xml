@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">مفعّل</string>
     <string name="game_mode_tile_off">متوقف</string>
     <string name="game_mode_protection_off_hint">يعمل وضع الألعاب فقط عند تشغيل الحماية. شغّلها من الشاشة الرئيسية.</string>
+    <string name="game_mode_background_title">قطع الشبكة في الخلفية</string>
+    <string name="game_mode_background_desc">تنقطع الشبكة عن اللعبة بعد دقيقة من مغادرتها وتعود عند فتحها. قد تتأخر إشعاراتها أو لا تصل.</string>
+    <string name="game_mode_background_access_hint">يلزم إذن الوصول إلى بيانات الاستخدام لمعرفة اللعبة المعروضة على الشاشة. تبقى الألعاب متصلة حتى تمنحه.</string>
 </resources>
