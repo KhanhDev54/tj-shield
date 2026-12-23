@@ -66,6 +66,8 @@ jobs:
         shell: bash
         env:
           FUZZTIME: ${{ github.event_name == 'pull_request' && '10s' || '30s' }}
+          # Go 1.26 can fail a clean run when fuzztime expires (go.dev/issue/75804).
+          GOTOOLCHAIN: go1.27.5
         run: |
           failed=0
           for pkg in $(go list ./...); do

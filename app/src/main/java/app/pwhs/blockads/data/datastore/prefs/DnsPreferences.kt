@@ -31,7 +31,7 @@ class DnsPreferences(private val dataStore: DataStore<Preferences>) {
 
         const val DEFAULT_UPSTREAM_DNS = "9.9.9.9"
         const val DEFAULT_FALLBACK_DNS = "94.140.14.14"
-        const val DEFAULT_DNS_PROTOCOL = "PLAIN"
+        const val DEFAULT_DNS_PROTOCOL = "DOH"
         const val DEFAULT_DOH_URL = "https://dns.quad9.net/dns-query"
         const val DEFAULT_ODOH_RELAY_URL = ""
 
@@ -58,7 +58,9 @@ class DnsPreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     val dnsProtocol: Flow<DnsProtocol> = dataStore.data.map { prefs ->
-        val protocolString = prefs[KEY_DNS_PROTOCOL] ?: DEFAULT_DNS_PROTOCOL
+        // An address saved without a protocol was chosen while plain DNS was the default.
+        val protocolString = prefs[KEY_DNS_PROTOCOL]
+            ?: if (KEY_UPSTREAM_DNS in prefs) DnsProtocol.PLAIN.name else DEFAULT_DNS_PROTOCOL
         try {
             DnsProtocol.valueOf(protocolString)
         } catch (_: IllegalArgumentException) {

@@ -28,7 +28,7 @@ object DnsProviders {
         category = DnsCategory.STANDARD,
         ipAddress = "0.0.0.0", // Dynamically resolved at runtime
         dohUrl = null,
-        description = "Use your network's default DNS servers",
+        description = "Use your network's default DNS servers (not encrypted)",
         iconRes = R.drawable.ic_dns_system
     )
 
@@ -182,6 +182,9 @@ object DnsProviders {
         description = "Cloudflare DNS loaded from official DNS Stamp (sdns://)",
         iconRes = R.drawable.ic_dns_cloudflare
     )
+
+    /** Preselected on first launch; must offer encrypted DNS. */
+    val RECOMMENDED = QUAD9
 
     val ALL_PROVIDERS = listOf(
         SYSTEM,

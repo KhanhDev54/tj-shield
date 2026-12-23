@@ -24,7 +24,7 @@ class DnsPreferencesTest {
     fun `defaults`() = runTest {
         assertEquals(DnsPreferences.DEFAULT_UPSTREAM_DNS, prefs.upstreamDns.first())
         assertEquals(DnsPreferences.DEFAULT_FALLBACK_DNS, prefs.fallbackDns.first())
-        assertEquals(DnsProtocol.PLAIN, prefs.dnsProtocol.first())
+        assertEquals(DnsProtocol.DOH, prefs.dnsProtocol.first())
         assertEquals(DnsPreferences.DEFAULT_DOH_URL, prefs.dohUrl.first())
         assertNull(prefs.dnsProviderId.first())
         assertEquals(DnsPreferences.DNS_RESPONSE_CUSTOM_IP, prefs.dnsResponseType.first())
@@ -57,6 +57,19 @@ class DnsPreferencesTest {
             prefs.setDnsProtocol(protocol)
             assertEquals(protocol, prefs.dnsProtocol.first())
         }
+    }
+
+    @Test
+    fun `an address saved without a protocol stays on plain DNS`() = runTest {
+        prefs.setUpstreamDns("192.168.1.53")
+        assertEquals(DnsProtocol.PLAIN, prefs.dnsProtocol.first())
+        assertEquals("192.168.1.53", prefs.upstreamDns.first())
+    }
+
+    @Test
+    fun `a stored plain choice survives the encrypted default`() = runTest {
+        prefs.setDnsProtocol(DnsProtocol.PLAIN)
+        assertEquals(DnsProtocol.PLAIN, prefs.dnsProtocol.first())
     }
 
     @Test
