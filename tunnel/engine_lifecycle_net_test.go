@@ -5,6 +5,7 @@ package tunnel
 import (
 	"bytes"
 	"encoding/base64"
+	"net"
 	"net/netip"
 	"testing"
 	"time"
@@ -228,6 +229,48 @@ func TestStartTcpStackWithMitm(t *testing.T) {
 	h := runEngine(t, e, false)
 	if got, err := h.echoTCP(t, echo, "via mitm"); err != nil || got != "via mitm" {
 		t.Fatalf("TCP echo through MITM handler = %q, %v", got, err)
+	}
+}
+
+// The DNS server in a WireGuard config must not replace the address an
+// encrypted resolver dials.
+func TestWireGuardKeepsEncryptedResolver(t *testing.T) {
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	accepted := make(chan struct{})
+	go func() {
+		if c, err := ln.Accept(); err == nil {
+			c.Close()
+			close(accepted)
+		}
+	}()
+
+	key := func(b byte) string { return base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{b}, 32)) }
+	cfg := `{"interfaceConfig":{"privateKey":"` + key(1) + `","address":["10.0.0.2/32"],"listenPort":0,"dns":["127.0.0.2"]},` +
+		`"peers":[{"publicKey":"` + key(2) + `","endpoint":"127.0.0.1:9","allowedIPs":["10.64.0.0/16"]}]}`
+	e, _ := newNetEngine(t)
+	_, port, _ := net.SplitHostPort(ln.Addr().String())
+	e.SetDNS("DOH", "127.0.0.1", "", "https://doh.test:"+port+"/dns-query")
+	fd, cf, err := testnet.Socketpair()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cf.Close()
+	defer unix.Close(fd)
+	done := make(chan struct{})
+	go func() { e.Start(fd, nil, cfg); close(done) }()
+	waitUntil(t, "interceptor running", e.interceptor.IsRunning)
+	defer func() { e.Stop(); <-done }()
+
+	// The listener speaks no TLS, so only where the query was sent matters.
+	_, _ = e.resolver.Resolve(make([]byte, 12))
+	select {
+	case <-accepted:
+	case <-time.After(5 * time.Second):
+		t.Fatal("DoH query did not go to the configured server")
 	}
 }
 
