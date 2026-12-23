@@ -6,6 +6,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.utils.io.readAvailable
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -22,15 +23,21 @@ data class DownloadedFilterPaths(
 
 class FilterDownloadManager(
     private val context: Context,
-    private val client: HttpClient
+    private val client: HttpClient,
+    private val sourceCompiler: FilterSourceCompiler = FilterSourceCompiler(context, client)
 ) {
+    companion object {
+        /** Compiling a larger list needs several hundred MB of memory, which can get the VPN process killed. */
+        const val MAX_ON_DEVICE_RULES = 500_000
+    }
+
     private val filterDir = File(context.filesDir, "remote_filters").apply { 
         if (!exists()) mkdirs() 
     }
 
     /**
-     * Downloads the required filter files (.bloom, .trie, and optional .css / .scriptlets).
-     * Automatically handles .zip archives if downloadUrl is provided.
+     * Provides the filter files (.bloom, .trie, and optional .css / .scriptlets).
+     * Built-in lists are compiled here from their publisher; the BlockAds server is the fallback.
      */
     suspend fun downloadFilterList(
         filter: FilterList,
@@ -43,17 +50,21 @@ class FilterDownloadManager(
             val scriptletFile = File(filterDir, "${filter.id}.scriptlets")
             val modulesFile = File(filterDir, "${filter.id}.modules.json")
 
+            fun filesOnDisk() = DownloadedFilterPaths(
+                bloomPath = bloomFile.absolutePath,
+                triePath = trieFile.absolutePath,
+                cssPath = cssFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
+                scriptletPath = scriptletFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
+                modulesPath = modulesFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath
+            )
+
             if (!forceUpdate && bloomFile.exists() && bloomFile.length() > 0 && trieFile.exists() && trieFile.length() > 0) {
                 Timber.d("Filter ${filter.id} already cached locally")
-                return@withContext Result.success(
-                    DownloadedFilterPaths(
-                        bloomPath = bloomFile.absolutePath,
-                        triePath = trieFile.absolutePath,
-                        cssPath = cssFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
-                        scriptletPath = scriptletFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
-                        modulesPath = modulesFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath
-                    )
-                )
+                return@withContext Result.success(filesOnDisk())
+            }
+
+            if (compileFromPublisher(filter)) {
+                return@withContext Result.success(filesOnDisk())
             }
 
             val zipUrl = when {
@@ -66,15 +77,7 @@ class FilterDownloadManager(
             if (zipUrl.isNotEmpty()) {
                 val zipSuccess = downloadAndExtractZip(zipUrl, bloomFile, trieFile, cssFile, scriptletFile, modulesFile)
                 if (zipSuccess && bloomFile.exists() && trieFile.exists()) {
-                    return@withContext Result.success(
-                        DownloadedFilterPaths(
-                            bloomPath = bloomFile.absolutePath,
-                            triePath = trieFile.absolutePath,
-                            cssPath = cssFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
-                            scriptletPath = scriptletFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath,
-                            modulesPath = modulesFile.takeIf { it.exists() && it.length() > 0 }?.absolutePath
-                        )
-                    )
+                    return@withContext Result.success(filesOnDisk())
                 }
             }
 
@@ -99,6 +102,20 @@ class FilterDownloadManager(
         } catch (e: Exception) {
             Timber.e(e, "Error downloading filter list ${filter.id}")
             Result.failure(e)
+        }
+    }
+
+    private suspend fun compileFromPublisher(filter: FilterList): Boolean {
+        if (!filter.isBuiltIn || filter.ruleCount > MAX_ON_DEVICE_RULES) return false
+        if (!filter.originalUrl.startsWith("https://")) return false
+        return try {
+            sourceCompiler.compile(listOf(filter.originalUrl), filter.id)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Timber.w(e, "Publisher download failed for ${filter.name}, falling back to the BlockAds server")
+            false
         }
     }
 

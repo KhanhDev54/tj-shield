@@ -26,7 +26,7 @@ fun FilterSetupSection(
     autoUpdateFrequency: String,
     autoUpdateWifiOnly: Boolean,
     autoUpdateEnabled: Boolean,
-    filterBuildMode: String = AppPreferences.BUILD_MODE_ONLINE,
+    filterBuildMode: String = AppPreferences.BUILD_MODE_LOCAL,
     showFilterListSetting: Boolean = true,
     onNavigateToFilterSetup: () -> Unit = {},
     onSetFilterBuildMode: (String) -> Unit = {},

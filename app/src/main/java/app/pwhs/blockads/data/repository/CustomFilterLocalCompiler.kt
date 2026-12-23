@@ -3,6 +3,7 @@ package app.pwhs.blockads.data.repository
 import android.content.Context
 import app.pwhs.blockads.data.dao.FilterListDao
 import app.pwhs.blockads.data.entities.FilterList
+import app.pwhs.blockads.data.remote.FilterSourceCompiler
 import app.pwhs.blockads.data.remote.api.CustomFilterException
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -22,6 +23,8 @@ internal class CustomFilterLocalCompiler(
     companion object {
         private const val REMOTE_FILTERS_DIR = "remote_filters"
     }
+
+    private val sourceCompiler = FilterSourceCompiler(context, client)
 
     suspend fun addCustomFilterLocally(
         urls: List<String>,
@@ -115,20 +118,12 @@ internal class CustomFilterLocalCompiler(
     suspend fun recompileOrUpdateLocally(filter: FilterList): Result<FilterList> = withContext(Dispatchers.IO) {
         val rawUrl = filter.originalUrl.ifEmpty { filter.url }
         val urls = rawUrl.lines().map { it.trim() }.filter { it.isNotBlank() }
-        val remoteFilterDir = File(context.filesDir, REMOTE_FILTERS_DIR).apply { mkdirs() }
-        val tempFile = File(context.cacheDir, "filter_recompile_${System.currentTimeMillis()}.txt")
+        val remoteFilterDir = File(context.filesDir, REMOTE_FILTERS_DIR)
 
         try {
-            downloadRawFilterUrls(urls, tempFile)
-
-            val trieFile = File(remoteFilterDir, "${filter.id}.trie")
-            val bloomFile = File(remoteFilterDir, "${filter.id}.bloom")
+            val ruleCount = sourceCompiler.compile(urls, filter.id)
             val cssFile = File(remoteFilterDir, "${filter.id}.css")
             val scriptletsFile = File(remoteFilterDir, "${filter.id}.scriptlets")
-
-            val ruleCount = tunnel.Tunnel.compileFilterList(
-                tempFile.absolutePath, trieFile.absolutePath, bloomFile.absolutePath
-            ).toInt()
 
             val updated = filter.copy(
                 ruleCount = ruleCount,
@@ -146,8 +141,6 @@ internal class CustomFilterLocalCompiler(
         } catch (e: Exception) {
             Timber.e(e, "Local compile/update failed: ${filter.name}")
             Result.failure(CustomFilterException("Local compile failed: ${e.message}", e))
-        } finally {
-            tempFile.delete()
         }
     }
 

@@ -150,7 +150,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domain.com/, address=/domain.com/0.0.0.0</string>
     <string name="filter_format_tld_title">TLD-helyettesítők</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (spam TLD-listák)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Az eszközön fordítva a Go motorral (csak DNS-szabályok, 100% offline)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Az eszközön fordítva a Go motorral</string>
     <string name="filter_build_mode_server_desc">Felhőgyorsított összeállítás CSS-elemelrejtéssel és scriptletekkel</string>
     <string name="filter_paste_clipboard">Beillesztés a vágólapról</string>
     <string name="filter_merge_badge">%1$d szűrőlista egyesítése egybe</string>

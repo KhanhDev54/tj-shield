@@ -187,7 +187,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domain.com/, address=/domain.com/0.0.0.0</string>
     <string name="filter_format_tld_title">Подстановочные знаки TLD</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (списки спам-TLD)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Скомпилировано на устройстве через движок Go (только правила DNS, 100% оффлайн)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Скомпилировано на устройстве через движок Go</string>
     <string name="filter_build_mode_server_desc">Ускоренная облачная сборка со скрытием элементов CSS и скриптлетами</string>
     <string name="filter_paste_clipboard">Вставить из буфера обмена</string>
     <string name="filter_merge_badge">Объединение %1$d списков фильтров в один</string>

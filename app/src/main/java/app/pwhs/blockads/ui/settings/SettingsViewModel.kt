@@ -91,7 +91,7 @@ class SettingsViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            AppPreferences.BUILD_MODE_ONLINE
+            AppPreferences.BUILD_MODE_LOCAL
         )
 
     val dnsResponseType: StateFlow<String> = appPrefs.dnsResponseType

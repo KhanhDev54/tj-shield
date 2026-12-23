@@ -187,7 +187,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domain.com/, address=/domain.com/0.0.0.0</string>
     <string name="filter_format_tld_title">TLD қосалқы таңбалары</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (Спам TLD тізімдері)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Go қозғалтқышы арқылы құрылғыда құрастырылған (тек DNS ережелері, 100% офлайн)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Go қозғалтқышы арқылы құрылғыда құрастырылған</string>
     <string name="filter_build_mode_server_desc">CSS элементтерін жасыру және скриптлеттері бар бұлтпен жеделдетілген құрастыру</string>
     <string name="filter_paste_clipboard">Алмасу буферінен қою</string>
     <string name="filter_merge_badge">%1$d сүзгі тізімін біреуге біріктіру</string>

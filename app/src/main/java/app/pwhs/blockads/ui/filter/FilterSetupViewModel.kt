@@ -53,8 +53,8 @@ class FilterSetupViewModel(
         ?: MutableStateFlow<Set<String>>(emptySet()).asStateFlow()
 
     val filterBuildMode: StateFlow<String> = appPreferences?.filterBuildMode
-        ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.BUILD_MODE_ONLINE)
-        ?: MutableStateFlow(AppPreferences.BUILD_MODE_ONLINE).asStateFlow()
+        ?.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences.BUILD_MODE_LOCAL)
+        ?: MutableStateFlow(AppPreferences.BUILD_MODE_LOCAL).asStateFlow()
 
     val customFilterTags: StateFlow<Set<String>> = (appPreferences?.customFilterTags
         ?: MutableStateFlow(FilterPreferences.DEFAULT_CUSTOM_TAGS))
@@ -239,14 +239,15 @@ class FilterSetupViewModel(
 
             if (buildLocally) {
                 if (urlChanged || modeChanged) {
-                    customFilterManager.enqueueRecompileLocally(
-                        filter.copy(
-                            name = nameTrimmed,
-                            url = urlTrimmed,
-                            originalUrl = urlTrimmed,
-                            category = category
-                        )
+                    val edited = filter.copy(
+                        name = nameTrimmed,
+                        url = urlTrimmed,
+                        originalUrl = urlTrimmed,
+                        category = category
                     )
+                    // The worker only refreshes counts and files, so the edit itself is saved here.
+                    filterListDao.update(edited)
+                    customFilterManager.enqueueRecompileLocally(edited)
                     _events.toast(R.string.filter_compile_enqueued)
                 } else {
                     filterListDao.update(

@@ -187,7 +187,7 @@
     <string name="filter_format_dnsmasq_desc">server=/domain.com/, address=/domain.com/0.0.0.0</string>
     <string name="filter_format_tld_title">TLD-Wildcards</string>
     <string name="filter_format_tld_desc">||*.actor^, ||*.top^ (Spam-TLD-Listen)</string>
-    <string name="filter_build_mode_local_desc" formatted="false">Kompiliert auf dem Gerät über die Go-Engine (nur DNS-Regeln, 100% offline)</string>
+    <string name="filter_build_mode_local_desc" formatted="false">Kompiliert auf dem Gerät über die Go-Engine</string>
     <string name="filter_build_mode_server_desc">Cloud-beschleunigter Build mit CSS-Elementausblendung &amp; Scriptlets</string>
     <string name="filter_paste_clipboard">Aus Zwischenablage einfügen</string>
     <string name="filter_merge_badge">Führt %1$d Filterlisten zu einer zusammen</string>
