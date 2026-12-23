@@ -24,4 +24,5 @@ This directory contains preset offline assets bundled with the BlockAds applicat
 
 ### `default_filters.json`
 - **Purpose**: Initial filter list catalog definitions and URLs seeded on first application run.
+- **Live catalog**: Installed apps also sync `app/src/fdroid/assets/preset/default_filters.json` from `main`, so a merged edit reaches users without a release.
 - **License**: MIT (BlockAds project).
