@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Bật</string>
     <string name="game_mode_tile_off">Tắt</string>
     <string name="game_mode_protection_off_hint">Chế độ Game chỉ hoạt động khi bảo vệ đang bật. Hãy bật bảo vệ ở màn hình chính.</string>
+    <string name="game_mode_background_title">Chặn mạng khi chạy nền</string>
+    <string name="game_mode_background_desc">Game mất mạng sau 1 phút kể từ khi bạn rời khỏi và có mạng lại khi bạn mở. Thông báo của game có thể đến chậm hoặc không đến.</string>
+    <string name="game_mode_background_access_hint">Cần quyền Truy cập dữ liệu sử dụng để biết game nào đang ở trên màn hình. Khi chưa cấp quyền, game vẫn có mạng.</string>
 </resources>

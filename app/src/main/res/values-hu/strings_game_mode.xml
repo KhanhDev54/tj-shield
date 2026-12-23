@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">Be</string>
     <string name="game_mode_tile_off">Ki</string>
     <string name="game_mode_protection_off_hint">A játékmód csak bekapcsolt védelemmel működik. Kapcsold be a kezdőképernyőn.</string>
+    <string name="game_mode_background_title">Hálózat letiltása a háttérben</string>
+    <string name="game_mode_background_desc">A játék a kilépés után 1 perccel elveszíti a hálózatot, és megnyitáskor visszakapja. Az értesítései késhetnek vagy elmaradhatnak.</string>
+    <string name="game_mode_background_access_hint">A használati adatokhoz való hozzáférés szükséges annak megállapításához, melyik játék van a képernyőn. Addig a játékok megtartják a hálózatot.</string>
 </resources>

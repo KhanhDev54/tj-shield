@@ -40,8 +40,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pwhs.blockads.R
+import app.pwhs.blockads.ui.gamemode.component.BackgroundNetworkToggle
 import app.pwhs.blockads.ui.httpsfiltering.component.AppIcon
 import app.pwhs.blockads.ui.settings.component.SectionHeader
 import app.pwhs.blockads.ui.settings.component.SettingsCard
@@ -56,6 +59,8 @@ fun GameModeScreen(
     onNavigateBack: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshUsageAccess() }
 
     Scaffold(
         modifier = modifier,
@@ -92,6 +97,13 @@ fun GameModeScreen(
                         isChecked = state.enabled,
                         onCheckedChange = viewModel::setEnabled
                     )
+                    if (state.enabled) {
+                        BackgroundNetworkToggle(
+                            isChecked = state.blockBackgroundNetwork,
+                            hasUsageAccess = state.hasUsageAccess,
+                            onCheckedChange = viewModel::setBlockBackgroundNetwork
+                        )
+                    }
                 }
                 if (state.enabled && !state.protectionRunning) {
                     Text(

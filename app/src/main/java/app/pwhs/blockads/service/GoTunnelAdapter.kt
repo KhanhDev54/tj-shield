@@ -42,6 +42,8 @@ class GoTunnelAdapter(
     private val isGameApp: (packageName: String) -> Boolean = { false },
     private val isGameUnblocked: (packageName: String) -> Boolean = { false },
     private val onGameAdBlocked: (packageName: String) -> Unit = {},
+    private val gameCutActive: () -> Boolean = { false },
+    private val isGameCut: (packageName: String) -> Boolean = { false },
 ) {
     private val engine = tunnel.Tunnel.newEngine()
 
@@ -180,19 +182,22 @@ class GoTunnelAdapter(
      * Receives the already resolved appName from Go, and checks [FirewallManager.shouldBlock].
      */
     private fun setupFirewallChecker() {
-        val initialFwManager = firewallManagerProvider()
-        engine.setFirewallEnabled(initialFwManager != null && initialFwManager.hasActiveRules())
+        refreshFirewall()
         engine.setFirewallChecker(FirewallChecker { appName ->
-            val fwManager = firewallManagerProvider() ?: return@FirewallChecker false
             try {
                 if (appName.isEmpty()) return@FirewallChecker false
                 // appName here is actually the packageName from AppResolver
-                fwManager.shouldBlock(appName)
+                isGameCut(appName) || firewallManagerProvider()?.shouldBlock(appName) ?: false
             } catch (e: Exception) {
                 Timber.e(e, "Firewall check failed")
                 false
             }
         })
+    }
+
+    /** Makes the engine drop earlier firewall verdicts and check every app again. */
+    fun refreshFirewall() {
+        engine.setFirewallEnabled(gameCutActive() || firewallManagerProvider()?.hasActiveRules() == true)
     }
 
     /**
@@ -204,7 +209,10 @@ class GoTunnelAdapter(
             try {
                 // The engine asks only when it is about to send a blocked
                 // answer, so a game here just had something blocked.
-                isGameApp(appName).also { isGame -> if (isGame) onGameAdBlocked(appName) }
+                isGameApp(appName).also { isGame ->
+                    // Offline in the background is not a blocked ad, so offer nothing.
+                    if (isGame && !isGameCut(appName)) onGameAdBlocked(appName)
+                }
             } catch (e: Exception) {
                 Timber.e(e, "Game app check failed")
                 false

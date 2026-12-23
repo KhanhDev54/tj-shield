@@ -91,4 +91,35 @@ class GoTunnelAdapterGameModeTest {
 
         assertEquals(2L, f.appDomainChecker.captured.checkAppRule("d.applovin.com", "com.game"))
     }
+
+    @Test
+    fun `a game cut in the background is firewalled without any firewall rule`() {
+        f.gameCutActive = true
+        f.cutGames += "com.game"
+        f.adapter.start(f.tunFd)
+
+        verify { f.engine.setFirewallEnabled(true) }
+        assertTrue(f.firewallChecker.captured.shouldBlock("com.game"))
+        assertFalse(f.firewallChecker.captured.shouldBlock("com.browser"))
+    }
+
+    @Test
+    fun `refreshing the firewall follows the background switch`() {
+        f.adapter.refreshFirewall()
+        verify(exactly = 1) { f.engine.setFirewallEnabled(false) }
+
+        f.gameCutActive = true
+        f.adapter.refreshFirewall()
+        verify(exactly = 1) { f.engine.setFirewallEnabled(true) }
+    }
+
+    @Test
+    fun `a game cut in the background gets no unblock offer`() {
+        f.gameApps += "com.game"
+        f.cutGames += "com.game"
+        f.adapter.start(f.tunFd)
+
+        assertTrue(f.gameAppChecker.captured.isGameApp("com.game"))
+        assertTrue(f.adBlockedGames.isEmpty())
+    }
 }

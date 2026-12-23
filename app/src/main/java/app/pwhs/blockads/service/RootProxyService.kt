@@ -155,6 +155,12 @@ class RootProxyService : Service() {
         }
 
         appNameResolver = AppNameResolver(this)
+        val gameCutter = GameBackgroundCutter(
+            scope = serviceScope,
+            state = gameModeState,
+            timeOffScreenMs = ForegroundAppTracker(queryEvents = ScreenEventReader(this)::read)::timeOffScreenMs,
+            onVerdictChanged = { goTunnelAdapter.refreshFirewall() },
+        )
         goTunnelAdapter = GoTunnelAdapter(
             context = this,
             filterRepo = filterRepo,
@@ -166,7 +172,12 @@ class RootProxyService : Service() {
             isGameApp = gameModeState::isGameApp,
             isGameUnblocked = gameModeState::isUnblocked,
             onGameAdBlocked = gameModeNotifier::onAdBlocked,
+            gameCutActive = { gameModeState.backgroundCutActive.value },
+            isGameCut = gameCutter::isCut,
         )
+        serviceScope.launch {
+            gameModeState.backgroundCutActive.collect { goTunnelAdapter.refreshFirewall() }
+        }
         IptablesManager.attach(this)
         Timber.d("RootProxyService created")
     }

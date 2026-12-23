@@ -34,6 +34,7 @@ class GameModeViewModelTest {
 
     private lateinit var prefs: GameModePreferences
     private val protectionRunning = MutableStateFlow(true)
+    private var usageAccess = false
 
     private val apps = listOf(
         GameAppCandidate("com.racing", "Racing", isDetectedGame = true),
@@ -58,6 +59,7 @@ class GameModeViewModelTest {
             mockk<Application>(relaxed = true),
             loadCandidates = { apps },
             protectionRunning = protectionRunning,
+            checkUsageAccess = { usageAccess },
         )
 
     // Joins only jobs launched by [action]; stateIn's sharing coroutines never complete.
@@ -75,6 +77,20 @@ class GameModeViewModelTest {
             assertTrue(vm.uiState.first { !it.isLoading }.protectionRunning)
             protectionRunning.value = false
             assertFalse(vm.uiState.first { !it.protectionRunning }.protectionRunning)
+        }
+    }
+
+    @Test
+    fun `the background switch is off until turned on and tells when access is missing`() = runBlocking {
+        val vm = newViewModel()
+        withTimeout(5_000) {
+            assertFalse(vm.uiState.first { !it.isLoading }.blockBackgroundNetwork)
+            vm.runAndSettle { setBlockBackgroundNetwork(true) }
+            assertFalse(vm.uiState.first { it.blockBackgroundNetwork }.hasUsageAccess)
+
+            usageAccess = true
+            vm.refreshUsageAccess()
+            assertTrue(vm.uiState.first { it.hasUsageAccess }.blockBackgroundNetwork)
         }
     }
 

@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">An</string>
     <string name="game_mode_tile_off">Aus</string>
     <string name="game_mode_protection_off_hint">Der Spielmodus funktioniert nur, wenn der Schutz aktiv ist. Aktiviere ihn auf dem Startbildschirm.</string>
+    <string name="game_mode_background_title">Netzwerk im Hintergrund trennen</string>
+    <string name="game_mode_background_desc">Ein Spiel geht 1 Minute nach dem Verlassen offline und beim Öffnen wieder online. Seine Benachrichtigungen können verspätet oder gar nicht ankommen.</string>
+    <string name="game_mode_background_access_hint">Benötigt den Nutzungsdatenzugriff, um zu erkennen, welches Spiel auf dem Bildschirm ist. Bis dahin behalten Spiele ihr Netzwerk.</string>
 </resources>

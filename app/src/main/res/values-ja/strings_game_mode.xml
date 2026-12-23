@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">オン</string>
     <string name="game_mode_tile_off">オフ</string>
     <string name="game_mode_protection_off_hint">ゲームモードは保護がオンのときだけ動作します。ホーム画面でオンにしてください。</string>
+    <string name="game_mode_background_title">バックグラウンドで通信を遮断</string>
+    <string name="game_mode_background_desc">ゲームを離れて1分後に通信を遮断し、開くと元に戻ります。ゲームの通知が遅れたり届かなかったりすることがあります。</string>
+    <string name="game_mode_background_access_hint">画面に表示中のゲームを判別するには、使用状況へのアクセスが必要です。許可するまでゲームの通信は遮断されません。</string>
 </resources>

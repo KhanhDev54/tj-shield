@@ -9,6 +9,7 @@ import app.pwhs.blockads.data.repository.GameAppDetector
 import app.pwhs.blockads.service.AdBlockVpnService
 import app.pwhs.blockads.service.RootProxyService
 import app.pwhs.blockads.service.VpnState
+import app.pwhs.blockads.ui.appmanagement.data.AppDataUsageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +43,9 @@ data class GameModeUiState(
     val items: List<GameAppItem> = emptyList(),
     /** False when neither the VPN nor root mode is running, so Game Mode does nothing yet. */
     val protectionRunning: Boolean = true,
+    val blockBackgroundNetwork: Boolean = false,
+    /** Without Usage access the app can't tell which game is on screen. */
+    val hasUsageAccess: Boolean = true,
 )
 
 class GameModeViewModel(
@@ -51,10 +55,12 @@ class GameModeViewModel(
     protectionRunning: Flow<Boolean> = combine(AdBlockVpnService.state, RootProxyService.state) { vpn, root ->
         vpn == VpnState.RUNNING || root == VpnState.RUNNING
     },
+    private val checkUsageAccess: () -> Boolean = { AppDataUsageProvider.hasUsageStatsPermission(application) },
 ) : AndroidViewModel(application) {
 
     private val candidates = MutableStateFlow<List<GameAppCandidate>?>(null)
     private val showAllApps = MutableStateFlow(false)
+    private val hasUsageAccess = MutableStateFlow(checkUsageAccess())
 
     val uiState: StateFlow<GameModeUiState> = combine(
         prefs.enabled,
@@ -70,6 +76,10 @@ class GameModeViewModel(
             items = buildGameAppItems(apps.orEmpty(), selected, showAll),
             protectionRunning = running,
         )
+    }.combine(prefs.blockBackgroundNetwork) { state, block ->
+        state.copy(blockBackgroundNetwork = block)
+    }.combine(hasUsageAccess) { state, access ->
+        state.copy(hasUsageAccess = access)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GameModeUiState())
 
     init {
@@ -78,6 +88,15 @@ class GameModeViewModel(
 
     fun setEnabled(enabled: Boolean) {
         viewModelScope.launch { prefs.setEnabled(enabled) }
+    }
+
+    fun setBlockBackgroundNetwork(enabled: Boolean) {
+        viewModelScope.launch { prefs.setBlockBackgroundNetwork(enabled) }
+    }
+
+    /** Usage access is granted in Android settings, so check again on return. */
+    fun refreshUsageAccess() {
+        hasUsageAccess.value = checkUsageAccess()
     }
 
     fun setShowAllApps(show: Boolean) {

@@ -20,4 +20,7 @@
     <string name="game_mode_tile_on">เปิด</string>
     <string name="game_mode_tile_off">ปิด</string>
     <string name="game_mode_protection_off_hint">โหมดเกมทำงานเฉพาะเมื่อเปิดการป้องกัน เปิดได้จากหน้าหลัก</string>
+    <string name="game_mode_background_title">ตัดเครือข่ายเมื่ออยู่เบื้องหลัง</string>
+    <string name="game_mode_background_desc">เกมจะออฟไลน์หลังจากคุณออกจากเกม 1 นาที และกลับมาออนไลน์เมื่อเปิดเกม การแจ้งเตือนของเกมอาจมาช้าหรือไม่มา</string>
+    <string name="game_mode_background_access_hint">ต้องมีสิทธิ์เข้าถึงการใช้งานเพื่อให้รู้ว่าเกมใดอยู่บนหน้าจอ เกมจะยังใช้เครือข่ายได้จนกว่าคุณจะอนุญาต</string>
 </resources>
