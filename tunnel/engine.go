@@ -148,6 +148,9 @@ type Engine struct {
 	useTcpStack     atomic.Bool
 	firewallEnabled atomic.Bool
 
+	// liveFlows holds open full-tunnel flows while the firewall is on.
+	liveFlows sync.Map // io.Closer -> package name
+
 	// connLogEnabled mirrors the app's "record logs" preference. Connection
 	// logging resolves the owning app per flow, which costs two binder round
 	// trips (getConnectionOwnerUid + getPackagesForUid) — far too expensive
@@ -405,11 +408,15 @@ func (e *Engine) SetFirewallChecker(checker FirewallChecker) {
 }
 
 // SetFirewallEnabled toggles per-flow L4 firewall checks in full-tunnel and WireGuard modes.
-// When false, TCP/UDP flows skip UID resolution entirely.
+// When false, TCP/UDP flows skip UID resolution entirely. Calling it again with
+// true makes the engine ask the checker anew, also for flows already open.
 func (e *Engine) SetFirewallEnabled(enabled bool) {
 	flowFirewallCache.Clear()
 	e.firewallEnabled.Store(enabled)
 	logf("SetFirewallEnabled: L4 firewall = %t", enabled)
+	if enabled {
+		go e.closeFirewalledFlows()
+	}
 }
 
 // SetAppResolver sets the Kotlin-side app name resolver for logging who made the request.

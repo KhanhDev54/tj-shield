@@ -175,10 +175,11 @@ func (e *Engine) StartFull(fd int, protector SocketProtector) {
 			handleDNSOverTCP(conn, e)
 			return
 		}
-		if e.isFlowFirewalled(flow, ProtocolTCP) {
-			_ = conn.Close()
+		release, ok := e.admitFlow(conn, flow, ProtocolTCP)
+		if !ok {
 			return
 		}
+		defer release()
 		tcpHandler(conn)
 	})
 	stack.SetUdpHandler(newFullTunnelUdpHandler(e, filter, uidr, protectFn))
@@ -227,10 +228,11 @@ func newFullTunnelUdpHandler(engine *Engine, filter *MitmFilter, uidr UIDResolve
 			handleDNSOverUDP(conn, engine)
 			return
 		}
-		if engine.isFlowFirewalled(flow, ProtocolUDP) {
-			_ = conn.Close()
+		release, ok := engine.admitFlow(conn, flow, ProtocolUDP)
+		if !ok {
 			return
 		}
+		defer release()
 		// Gate -1.6: Ruleset IP rules (e.g. IP-CIDR, REJECT)
 		if blocked, reason := engine.checkDomainBlockedWithReason(flow.serverIP.String()); blocked {
 			engine.reportBlockedFlow(flow, ProtocolUDP, reason)
