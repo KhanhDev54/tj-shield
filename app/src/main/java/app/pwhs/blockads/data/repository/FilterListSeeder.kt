@@ -15,7 +15,7 @@ import java.io.ByteArrayOutputStream
 
 /**
  * Handles seeding of default and AdGuard-referenced filter lists from bundled assets
- * and syncing with the remote compiler API.
+ * and syncing with the catalog in the TJ Shield repository.
  */
 class FilterListSeeder(
     private val context: Context,
@@ -23,7 +23,8 @@ class FilterListSeeder(
     private val client: HttpClient
 ) {
     companion object {
-        private const val FILTER_LIST_JSON_URL = "https://complier.pwhs.app/api/filters/default"
+        private const val FILTER_LIST_JSON_URL =
+            "https://raw.githubusercontent.com/KhanhDev54/tj-shield/main/app/src/fdroid/assets/preset/default_filters.json"
         private const val BUNDLED_ASSET_PATH = "preset/default_filters.json"
     }
 

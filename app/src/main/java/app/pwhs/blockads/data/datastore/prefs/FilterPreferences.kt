@@ -100,7 +100,7 @@ class FilterPreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     val filterBuildMode: Flow<String> = dataStore.data.map { prefs ->
-        prefs[KEY_FILTER_BUILD_MODE] ?: BUILD_MODE_ONLINE
+        prefs[KEY_FILTER_BUILD_MODE] ?: BUILD_MODE_LOCAL
     }
 
     suspend fun setFilterBuildMode(mode: String) {
@@ -110,7 +110,7 @@ class FilterPreferences(private val dataStore: DataStore<Preferences>) {
     }
 
     suspend fun getFilterBuildModeSnapshot(): String =
-        dataStore.data.map { it[KEY_FILTER_BUILD_MODE] ?: BUILD_MODE_ONLINE }.first()
+        dataStore.data.map { it[KEY_FILTER_BUILD_MODE] ?: BUILD_MODE_LOCAL }.first()
 
     suspend fun setFilterUrl(url: String) {
         dataStore.edit { prefs ->

@@ -24,9 +24,10 @@ Phần lớn kế thừa từ BlockAds. Các máy chủ `*.pwhs.app` do nhóm Bl
 
 | Máy chủ | Khi nào | Gửi đi gì |
 | --- | --- | --- |
-| `filter.pwhs.app` | Tải bộ lọc đã biên dịch và luật tên miền, CSS cho trình duyệt | Địa chỉ IP, yêu cầu tải file |
-| `complier.pwhs.app` | Lấy danh sách bộ lọc mặc định; biên dịch bộ lọc người dùng tự thêm | URL các bộ lọc người dùng thêm |
-| Nguồn bộ lọc gốc (GitHub, AdGuard, EasyList...) | Khi bật các danh sách đó | Địa chỉ IP, yêu cầu tải file |
+| Nguồn bộ lọc gốc (GitHub, AdGuard, EasyList...) | Tải các bộ lọc đang bật; app tự biên dịch trên máy | Địa chỉ IP, yêu cầu tải file |
+| `raw.githubusercontent.com` (repo TJ Shield) | Lấy danh mục bộ lọc có sẵn | Địa chỉ IP, yêu cầu tải file |
+| `filter.pwhs.app` | Dự phòng khi nguồn gốc của bộ lọc lỗi; bộ lọc trên 500.000 luật (HaGeZi TIF); luật tên miền, CSS cho trình duyệt | Địa chỉ IP, yêu cầu tải file |
+| `complier.pwhs.app` | Chỉ khi người dùng chọn biên dịch qua máy chủ, hoặc sửa bộ lọc tự thêm trong màn hình chi tiết | URL các bộ lọc người dùng thêm |
 | Máy chủ DNS người dùng chọn | Mọi truy vấn DNS | Tên miền được truy vấn (mã hóa nếu chọn DoH/DoT/DoQ) |
 | `edge-dns.pwhs.app`, `api.ipify.org`, `icanhazip.com` | Chỉ khi người dùng chạy kiểm tra rò rỉ DNS hoặc xem IP | Địa chỉ IP |
 | `suggestqueries.google.com` | Gợi ý tìm kiếm khi gõ trên thanh địa chỉ của trình duyệt trong app | Chữ đang gõ |
