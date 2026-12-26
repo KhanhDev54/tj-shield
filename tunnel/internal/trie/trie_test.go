@@ -14,7 +14,7 @@ func writeTrie(t testing.TB, domains []string) string {
 	t.Helper()
 	root := newTrieBuilderNode()
 	for _, d := range domains {
-		root.insert(d)
+		root.insert(d, nodeBlocked)
 	}
 	path := filepath.Join(t.TempDir(), "f.trie")
 	if err := root.saveToFile(path); err != nil {

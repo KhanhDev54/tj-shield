@@ -5,11 +5,13 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
 
+	"github.com/nqmgaming/blockads-tunnel/internal/atomicfile"
 	"github.com/nqmgaming/blockads-tunnel/internal/bloom"
 )
 
@@ -24,6 +26,7 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 	defer f.Close()
 
 	domains := make(map[string]struct{})
+	exceptions := newExceptionSet()
 	seenCSS := make(map[string]struct{})
 	seenScriptlets := make(map[string]struct{})
 	var cssRules []string
@@ -104,16 +107,20 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 
 		// 4. Extract Domains (for DNS Trie & Bloom)
 		if strings.HasPrefix(rawLine, "@@") {
+			exceptions.addException(rawLine)
 			continue
 		}
 		d := parseDomainLine(rawLine)
 		if d != "" {
 			domains[d] = struct{}{}
+			exceptions.noteBlock(d, rawLine)
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return 0, fmt.Errorf("scan input: %w", err)
 	}
+
+	exceptions.resolve(domains)
 
 	hasModules := len(domainModules) > 0 || len(globalCSS) > 0 || len(globalBlockPaths) > 0
 	if len(domains) == 0 && len(cssRules) == 0 && len(scriptlets) == 0 && !hasModules {
@@ -123,7 +130,10 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 	// Build trie (even if 0 domains, write valid empty trie so loader succeeds)
 	root := newTrieBuilderNode()
 	for d := range domains {
-		root.insert(d)
+		root.insert(d, nodeBlocked)
+	}
+	for d := range exceptions.effective {
+		root.insert(d, nodeAllowed)
 	}
 	if err := root.saveToFile(triePath); err != nil {
 		return 0, fmt.Errorf("write trie: %w", err)
@@ -174,15 +184,15 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 }
 
 type trieBuilderNode struct {
-	children   map[string]*trieBuilderNode
-	isTerminal bool
+	children map[string]*trieBuilderNode
+	kind     byte
 }
 
 func newTrieBuilderNode() *trieBuilderNode {
 	return &trieBuilderNode{children: make(map[string]*trieBuilderNode)}
 }
 
-func (n *trieBuilderNode) insert(domain string) {
+func (n *trieBuilderNode) insert(domain string, kind byte) {
 	labels := strings.Split(domain, ".")
 	node := n
 	for i := len(labels) - 1; i >= 0; i-- {
@@ -194,7 +204,7 @@ func (n *trieBuilderNode) insert(domain string) {
 		}
 		node = child
 	}
-	node.isTerminal = true
+	node.kind = kind
 }
 
 func (n *trieBuilderNode) saveToFile(path string) error {
@@ -208,7 +218,7 @@ func (n *trieBuilderNode) saveToFile(path string) error {
 	var countNodes func(node *trieBuilderNode)
 	countNodes = func(node *trieBuilderNode) {
 		nodeCount++
-		if node.isTerminal {
+		if node.kind == nodeBlocked {
 			domainCount++
 		}
 		for _, child := range node.children {
@@ -240,56 +250,36 @@ func (n *trieBuilderNode) saveToFile(path string) error {
 		}
 	}
 
-	f, err := os.Create(path)
-	if err != nil {
-		return fmt.Errorf("create trie file: %w", err)
-	}
-	defer f.Close()
-
-	header := make([]byte, headerSize)
-	binary.BigEndian.PutUint32(header[0:4], trieMagic)
-	binary.BigEndian.PutUint32(header[4:8], trieVersion)
-	binary.BigEndian.PutUint32(header[8:12], uint32(nodeCount))
-	binary.BigEndian.PutUint32(header[12:16], uint32(domainCount))
-	if _, err := f.Write(header); err != nil {
-		return err
-	}
-
-	queue2 := []*trieBuilderNode{n}
-	for len(queue2) > 0 {
-		node := queue2[0]
-		queue2 = queue2[1:]
-
-		if node.isTerminal {
-			f.Write([]byte{1})
-		} else {
-			f.Write([]byte{0})
+	return atomicfile.Write(path, func(w io.Writer) error {
+		buf := binary.BigEndian.AppendUint32(nil, trieMagic)
+		buf = binary.BigEndian.AppendUint32(buf, trieVersion)
+		buf = binary.BigEndian.AppendUint32(buf, uint32(nodeCount))
+		buf = binary.BigEndian.AppendUint32(buf, uint32(domainCount))
+		if _, err := w.Write(buf); err != nil {
+			return err
 		}
 
-		sortedLabels := sortedKeys(node.children)
-		countBuf := make([]byte, 4)
-		binary.BigEndian.PutUint32(countBuf, uint32(len(sortedLabels)))
-		f.Write(countBuf)
+		queue := []*trieBuilderNode{n}
+		for len(queue) > 0 {
+			node := queue[0]
+			queue = queue[1:]
 
-		for _, label := range sortedLabels {
-			child := node.children[label]
-
-			lenBuf := make([]byte, 2)
-			binary.BigEndian.PutUint16(lenBuf, uint16(len(label)))
-			f.Write(lenBuf)
-			f.Write([]byte(label))
-
-			offBuf := make([]byte, 4)
-			binary.BigEndian.PutUint32(offBuf, uint32(offsets[child]))
-			f.Write(offBuf)
+			buf = append(buf[:0], node.kind)
+			sortedLabels := sortedKeys(node.children)
+			buf = binary.BigEndian.AppendUint32(buf, uint32(len(sortedLabels)))
+			for _, label := range sortedLabels {
+				child := node.children[label]
+				buf = binary.BigEndian.AppendUint16(buf, uint16(len(label)))
+				buf = append(buf, label...)
+				buf = binary.BigEndian.AppendUint32(buf, uint32(offsets[child]))
+				queue = append(queue, child)
+			}
+			if _, err := w.Write(buf); err != nil {
+				return err
+			}
 		}
-
-		for _, label := range sortedLabels {
-			queue2 = append(queue2, node.children[label])
-		}
-	}
-
-	return nil
+		return nil
+	})
 }
 
 func sortedKeys(m map[string]*trieBuilderNode) []string {

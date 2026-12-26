@@ -14,6 +14,8 @@ import app.pwhs.blockads.MainActivity
 import app.pwhs.blockads.R
 import kotlinx.coroutines.flow.asStateFlow
 import app.pwhs.blockads.data.datastore.AppPreferences
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import app.pwhs.blockads.data.repository.FilterListRepository
 import app.pwhs.blockads.data.repository.packageChanges
@@ -109,6 +111,7 @@ class RootProxyService : Service() {
     private var restartJob: Job? = null
     private var watchdogJob: Job? = null
     private var notificationUpdateJob: Job? = null
+    private var filterWatcherJob: Job? = null
     private var retryManager = VpnRetryManager(maxRetries = 10, maxDelayMs = 60000L)
 
     @Volatile
@@ -306,6 +309,8 @@ class RootProxyService : Service() {
                 updateNotification()
                 startNotificationUpdates()
 
+                watchFilterReloads()
+
                 // 4. Start watchdog
                 startWatchdog()
             } catch (e: CancellationException) {
@@ -327,12 +332,23 @@ class RootProxyService : Service() {
         }
     }
 
+    private fun watchFilterReloads() {
+        filterWatcherJob?.cancel()
+        filterWatcherJob = serviceScope.launch {
+            filterRepo.filterReloads.drop(1).collectLatest {
+                goTunnelAdapter.updateTries()
+                goTunnelAdapter.updateCosmeticRules()
+            }
+        }
+    }
+
     private fun stopProxy(showPausedNotification: Boolean = false) {
         Timber.d("Stopping Root Proxy mode")
         _state.value = VpnState.STOPPING
         startJob?.cancel()
         restartJob?.cancel()
         watchdogJob?.cancel()
+        filterWatcherJob?.cancel()
         stopNotificationUpdates()
         appNameResolver.stopSnapshotter()
 
@@ -386,6 +402,7 @@ class RootProxyService : Service() {
         Timber.d("Restarting Root Proxy to apply new settings")
 
         watchdogJob?.cancel()
+        filterWatcherJob?.cancel()
         stopNotificationUpdates()
         appNameResolver.stopSnapshotter()
 
@@ -438,6 +455,7 @@ class RootProxyService : Service() {
         _state.value = VpnState.STOPPED
         startTimestamp = 0L
         watchdogJob?.cancel()
+        filterWatcherJob?.cancel()
         stopNotificationUpdates()
         if (::appNameResolver.isInitialized) appNameResolver.stopSnapshotter()
         IptablesManager.teardownRules()

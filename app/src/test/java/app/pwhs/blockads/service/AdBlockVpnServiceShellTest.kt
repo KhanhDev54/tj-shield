@@ -91,6 +91,7 @@ class AdBlockVpnServiceShellTest {
     }
     private val filterRepo: FilterListRepository = mockk(relaxed = true) {
         every { domainCountFlow } returns MutableStateFlow(10)
+        every { filterReloads } returns MutableStateFlow(1L)
         coEvery { loadAllEnabledFilters() } returns Result.success(10)
     }
     private val dnsLogDao: DnsLogDao = mockk(relaxed = true)

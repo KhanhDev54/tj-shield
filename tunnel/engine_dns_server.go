@@ -155,14 +155,14 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 	if e.appDomainChecker != nil && appName != "" && appName != "RootProxy" {
 		appOverride := e.appDomainChecker.CheckAppRule(domain, appName)
 		if appOverride == 0 {
-			e.standaloneForward(w, r, appName, startTime)
+			e.standaloneForward(w, r, appName, startTime, cnameSkip)
 			return
 		} else if appOverride == AppRuleAllowKeepSecurity {
-			if ids := e.securityMatches(domain); len(ids) > 0 {
+			if ids := e.filters.matchSecurity(domain); len(ids) > 0 {
 				e.standaloneBlock(w, r, strings.Join(ids, ","), appName, startTime)
 				return
 			}
-			e.standaloneForward(w, r, appName, startTime)
+			e.standaloneForward(w, r, appName, startTime, cnameSecurity)
 			return
 		} else if appOverride == 1 {
 			e.standaloneBlock(w, r, "custom_app_rule", appName, startTime)
@@ -174,7 +174,7 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 	if e.domainChecker != nil {
 		override := e.domainChecker.HasCustomRule(domain)
 		if override == 0 {
-			e.standaloneForward(w, r, appName, startTime)
+			e.standaloneForward(w, r, appName, startTime, cnameSkip)
 			return
 		} else if override == 1 {
 			reason := e.domainChecker.GetBlockReason(domain)
@@ -207,7 +207,7 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 			e.standaloneBlock(w, r, "ruleset:"+matchedRule, appName, startTime)
 			return
 		} else if policyUpper == "DIRECT" && matchedRule != "FINAL" {
-			e.standaloneForward(w, r, appName, startTime)
+			e.standaloneForward(w, r, appName, startTime, cnameSkip)
 			return
 		}
 	}
@@ -225,55 +225,8 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 		}
 	}
 
-	// 3. Fast Native Go Tries (Security then Ads)
-	e.mu.Lock()
-	secBlooms := e.secBlooms
-	secTries := e.secTries
-	adBlooms := e.adBlooms
-	adTries := e.adTries
-	e.mu.Unlock()
-
-	var matchedIDs []string
-
-	for i, secTrie := range secTries {
-		if secTrie == nil {
-			continue
-		}
-		var secBloom *BloomFilter
-		if i < len(secBlooms) {
-			secBloom = secBlooms[i]
-		}
-		if secBloom == nil || secBloom.MightContainDomainOrParent(domain) {
-			if secTrie.ContainsOrParent(domain) {
-				id := "security"
-				if i < len(e.secTrieIDs) {
-					id = e.secTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	for i, adTrie := range adTries {
-		if adTrie == nil {
-			continue
-		}
-		var adBloom *BloomFilter
-		if i < len(adBlooms) {
-			adBloom = adBlooms[i]
-		}
-		if adBloom == nil || adBloom.MightContainDomainOrParent(domain) {
-			if adTrie.ContainsOrParent(domain) {
-				id := "filter_list"
-				if i < len(e.adTrieIDs) {
-					id = e.adTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	if len(matchedIDs) > 0 {
+	// 3. Filter lists (security, then ads)
+	if matchedIDs := e.filters.match(domain); len(matchedIDs) > 0 {
 		e.standaloneBlock(w, r, strings.Join(matchedIDs, ","), appName, startTime)
 		return
 	}
@@ -300,7 +253,7 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 	}
 
 	// 6. Forward to Upstream
-	e.standaloneForward(w, r, appName, startTime)
+	e.standaloneForward(w, r, appName, startTime, cnameAll)
 }
 
 // domainHasAAAA checks whether the given domain has at least one non-zero AAAA

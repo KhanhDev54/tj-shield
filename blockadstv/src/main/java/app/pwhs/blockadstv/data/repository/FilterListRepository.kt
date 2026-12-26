@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -47,6 +48,14 @@ class FilterListRepository(
 
     private val _domainCountFlow = MutableStateFlow(0)
     val domainCountFlow: StateFlow<Int> = _domainCountFlow.asStateFlow()
+
+    private val _filterReloads = MutableStateFlow(0L)
+
+    /**
+     * Changes every time the filter files are loaded again. The rule count can't
+     * tell that: an updated list often keeps the same count.
+     */
+    val filterReloads: StateFlow<Long> = _filterReloads.asStateFlow()
 
     fun getAdTriePath(): String = adTriePaths
     fun getSecurityTriePath(): String = securityTriePaths
@@ -226,6 +235,7 @@ class FilterListRepository(
                     adBloomPaths = ""
                     securityBloomPaths = ""
                     _domainCountFlow.value = 0
+                    _filterReloads.update { it + 1 }
                     return@withContext Result.success(0)
                 }
 
@@ -271,6 +281,7 @@ class FilterListRepository(
                 securityBloomPaths = secBloomSb.toString().trimEnd(',')
 
                 _domainCountFlow.value = totalCount
+                _filterReloads.update { it + 1 }
                 Result.success(totalCount)
             } catch (e: Exception) {
                 Timber.e(e, "Failed to load filters")

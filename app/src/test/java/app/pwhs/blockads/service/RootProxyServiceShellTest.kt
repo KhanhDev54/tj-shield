@@ -26,6 +26,7 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.After
@@ -74,7 +75,9 @@ class RootProxyServiceShellTest {
         }
         coEvery { getWhitelistedAppsSnapshot() } answers { whitelist }
     }
+    private val filterReloads = MutableStateFlow(1L)
     private val filterRepo: FilterListRepository = mockk(relaxed = true) {
+        every { filterReloads } returns this@RootProxyServiceShellTest.filterReloads
         coEvery { loadAllEnabledFilters() } returns Result.success(10)
     }
     private lateinit var controller: ServiceController<RootProxyService>
@@ -128,6 +131,17 @@ class RootProxyServiceShellTest {
         verify { engine.startStandalone(15353L) }
         assertTrue(shell.commands.containsAll(IptablesManager.buildIpv4Commands(uid, true, emptyList())))
         assertTrue(RootProxyService.startTimestamp > 0)
+    }
+
+    @Test
+    fun `reloaded filters reach the running engine`() {
+        startRunning()
+        verify(exactly = 1) { engine.setTries(any(), any(), any(), any()) }
+        // The collector subscribes on another thread, so keep changing the value until it sees one.
+        awaitTrue(message = "tries reloaded") {
+            filterReloads.value++
+            runCatching { verify(atLeast = 2) { engine.setTries(any(), any(), any(), any()) } }.isSuccess
+        }
     }
 
     @Test

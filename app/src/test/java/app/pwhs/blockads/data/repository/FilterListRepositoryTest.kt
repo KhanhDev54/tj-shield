@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.pwhs.blockads.data.AppDatabase
 import app.pwhs.blockads.data.entities.FilterList
+import app.pwhs.blockads.data.remote.DownloadedFilterPaths
 import app.pwhs.blockads.data.remote.FilterDownloadManager
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -99,5 +100,23 @@ class FilterListRepositoryTest {
         val result = repo.forceUpdateAllEnabledFilters()
 
         assertTrue("expected failure, got $result", result.isFailure)
+    }
+
+    @Test
+    fun `reloading the same lists is still announced`() = runTest {
+        db.filterListDao().insert(
+            FilterList(name = "Mine", url = "https://mine.example", isEnabled = true, ruleCount = 10,
+                bloomUrl = "local://1.bloom", trieUrl = "local://1.trie")
+        )
+        coEvery { downloadManager.downloadFilterList(any(), any()) } returns
+            Result.success(DownloadedFilterPaths("/f/1.bloom", "/f/1.trie", null, null))
+        val repo = repository()
+
+        repo.loadAllEnabledFilters()
+        val first = repo.filterReloads.value
+        repo.loadAllEnabledFilters()
+
+        assertEquals(10, repo.domainCount)
+        assertTrue("same rule count must not hide the reload", repo.filterReloads.value > first)
     }
 }

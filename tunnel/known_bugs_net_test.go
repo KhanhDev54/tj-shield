@@ -135,9 +135,6 @@ func TestStopDuringStartFullReleasesStack(t *testing.T) {
 const mmapChildEnv = "BLOCKADS_MMAP_CHILD"
 
 func TestMmapSwapUnderReaders(t *testing.T) {
-	if testing.Short() {
-		t.Skip("runs child processes for ~2s each")
-	}
 	for _, scenario := range []string{"settries", "stop", "recompile"} {
 		t.Run(scenario, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestMmapSwapChild$", "-test.v", "-test.count=1")
@@ -146,16 +143,7 @@ func TestMmapSwapUnderReaders(t *testing.T) {
 			if err == nil {
 				return
 			}
-			tail := string(out)
-			// Unmapped or truncated under a reader, a trie lookup faults
-			// (SIGSEGV/SIGBUS), panics on the buffer Close just nil'ed, or
-			// trips the race detector.
-			for _, marker := range []string{"SIGSEGV", "SIGBUS", "unexpected fault address", "panic: runtime error", "DATA RACE"} {
-				if strings.Contains(tail, marker) {
-					t.Skipf("known bug: %s: readers hit %q while filters were unmapped/truncated", scenario, marker)
-				}
-			}
-			t.Fatalf("child failed without a known mmap-swap crash signature: %v\n%s", err, lastLines(tail, 30))
+			t.Fatalf("readers crashed while filters were swapped: %v\n%s", err, lastLines(string(out), 30))
 		})
 	}
 }
