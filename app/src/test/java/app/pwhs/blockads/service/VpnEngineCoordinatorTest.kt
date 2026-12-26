@@ -74,9 +74,9 @@ class VpnEngineCoordinatorTest {
             coEvery { getExitNodeIdSnapshot() } returns 0L
         }
     }
-    private val domainCount = MutableStateFlow(100)
+    private val filterReloads = MutableStateFlow(1L)
     private val filterRepo: FilterListRepository = mockk(relaxed = true) {
-        every { domainCountFlow } returns this@VpnEngineCoordinatorTest.domainCount
+        every { filterReloads } returns this@VpnEngineCoordinatorTest.filterReloads
         coEvery { loadAllEnabledFilters() } returns Result.success(100)
     }
     private val firewallDao: FirewallRuleDao = mockk { coEvery { getAllSnapshot() } returns emptyList() }
@@ -193,11 +193,11 @@ class VpnEngineCoordinatorTest {
     }
 
     @Test
-    fun `filter watcher reloads tries when the domain count changes`() = runTest {
+    fun `filter watcher reloads tries after every filter reload`() = runTest {
         coordinator.startFilterUpdateWatcher(backgroundScope, adapter)
         runCurrent()
         verify(exactly = 0) { adapter.updateTries() }
-        domainCount.value = 120
+        filterReloads.value++
         runCurrent()
         verify(exactly = 1) { adapter.updateTries() }
     }
@@ -228,7 +228,7 @@ class VpnEngineCoordinatorTest {
         coordinator.startFilterUpdateWatcher(backgroundScope, adapter)
         coordinator.startFilterUpdateWatcher(backgroundScope, adapter)
         runCurrent()
-        domainCount.value = 120
+        filterReloads.value++
         runCurrent()
         verify(exactly = 1) { adapter.updateTries() }
     }

@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class FilterListRepository(
     private val context: Context,
@@ -70,6 +71,14 @@ class FilterListRepository(
     private val _domainCountFlow = MutableStateFlow(0)
     val domainCountFlow: StateFlow<Int> = _domainCountFlow.asStateFlow()
     val domainCount: Int get() = _domainCountFlow.value
+
+    private val _filterReloads = MutableStateFlow(0L)
+
+    /**
+     * Changes every time the filter files are loaded again. The rule count can't
+     * tell that: an updated list often keeps the same count.
+     */
+    val filterReloads: StateFlow<Long> = _filterReloads.asStateFlow()
 
     fun getAdTriePath(): String = adTriePaths
     fun getSecurityTriePath(): String = securityTriePaths
@@ -243,6 +252,7 @@ class FilterListRepository(
                     File(context.filesDir, "$CACHE_DIR/scriptlets_combined.txt").delete()
                     File(context.filesDir, "$CACHE_DIR/filter_modules.json").delete()
                     _domainCountFlow.value = 0
+                    _filterReloads.update { it + 1 }
                     return@withContext Result.success(0)
                 }
 
@@ -292,6 +302,7 @@ class FilterListRepository(
                 compileModuleRules(enabledLists)
 
                 _domainCountFlow.value = totalCount
+                _filterReloads.update { it + 1 }
                 val elapsed = System.currentTimeMillis() - startTime
                 Timber.d("Filter paths loaded in ${elapsed}ms, totalRules=$totalCount")
                 Result.success(totalCount)

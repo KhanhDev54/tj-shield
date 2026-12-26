@@ -218,7 +218,7 @@ class RootProxyService : Service() {
 
                 // Hot-reloading listeners
                 launch {
-                    filterRepo.domainCountFlow.drop(1).collectLatest {
+                    filterRepo.filterReloads.drop(1).collectLatest {
                         goTunnelAdapter.updateTries()
                     }
                 }

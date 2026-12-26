@@ -325,8 +325,8 @@ class VpnEngineCoordinator(
         filterWatcherJob?.cancel()
         filterWatcherJob = scope.launch {
             launch {
-                filterRepo.domainCountFlow.drop(1).collectLatest { count ->
-                    Timber.d("Filter count changed to $count. Dynamically updating Native Go Tries & Cosmetic rules.")
+                filterRepo.filterReloads.drop(1).collectLatest {
+                    Timber.d("Filters reloaded, updating the running engine")
                     goTunnelAdapter.updateTries()
                     goTunnelAdapter.updateCosmeticRules()
                 }

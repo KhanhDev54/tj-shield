@@ -53,6 +53,9 @@ class FilterDownloadManager(
                                 if (bytesRead > 0) output.write(buffer, 0, bytesRead)
                             }
                         }
+                        // The engine memory-maps the current files, so they are swapped by
+                        // rename; rewriting them in place would crash it.
+                        val staged = linkedMapOf<File, File>()
                         java.util.zip.ZipFile(tempZip).use { zip ->
                             val entries = zip.entries()
                             while (entries.hasMoreElements()) {
@@ -63,11 +66,16 @@ class FilterDownloadManager(
                                     else -> null
                                 }
                                 target?.let { out ->
+                                    val stage = File(filterDir, "${out.name}.extract")
                                     zip.getInputStream(entry).use { input ->
-                                        FileOutputStream(out).use { output -> input.copyTo(output) }
+                                        FileOutputStream(stage).use { output -> input.copyTo(output) }
                                     }
+                                    staged[out] = stage
                                 }
                             }
+                        }
+                        staged.forEach { (target, stage) ->
+                            if (!stage.renameTo(target)) throw java.io.IOException("Could not replace ${target.name}")
                         }
                         if (bloomFile.exists() && trieFile.exists()) {
                             return@withContext Result.success(DownloadedFilterPaths(bloomFile.absolutePath, trieFile.absolutePath))
@@ -77,6 +85,7 @@ class FilterDownloadManager(
                     Timber.e(e, "Error extracting zip for ${filter.id}")
                 } finally {
                     tempZip.delete()
+                    listOf(bloomFile, trieFile).forEach { File(filterDir, "${it.name}.extract").delete() }
                 }
             }
 

@@ -229,8 +229,8 @@ class TvVpnService : VpnService() {
                 // Dynamically update Go Engine tries whenever filters change
                 // (e.g. user toggles filters in UI while VPN is running)
                 launch {
-                    filterRepo.domainCountFlow.drop(1).collectLatest { count ->
-                        Timber.d("Filter count changed to $count, hot-reloading tries...")
+                    filterRepo.filterReloads.drop(1).collectLatest {
+                        Timber.d("Filters reloaded, hot-reloading tries...")
                         goTunnelAdapter.updateTries()
                         Timber.d("Tries reloaded: ad='${filterRepo.getAdTriePath()}', sec='${filterRepo.getSecurityTriePath()}'")
                     }
