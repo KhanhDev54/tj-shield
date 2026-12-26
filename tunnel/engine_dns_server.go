@@ -158,7 +158,7 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 			e.standaloneForward(w, r, appName, startTime)
 			return
 		} else if appOverride == AppRuleAllowKeepSecurity {
-			if ids := e.securityMatches(domain); len(ids) > 0 {
+			if ids := e.filters.matchSecurity(domain); len(ids) > 0 {
 				e.standaloneBlock(w, r, strings.Join(ids, ","), appName, startTime)
 				return
 			}
@@ -225,55 +225,8 @@ func (e *Engine) serveDNS(w dns.ResponseWriter, r *dns.Msg, appOverride string) 
 		}
 	}
 
-	// 3. Fast Native Go Tries (Security then Ads)
-	e.mu.Lock()
-	secBlooms := e.secBlooms
-	secTries := e.secTries
-	adBlooms := e.adBlooms
-	adTries := e.adTries
-	e.mu.Unlock()
-
-	var matchedIDs []string
-
-	for i, secTrie := range secTries {
-		if secTrie == nil {
-			continue
-		}
-		var secBloom *BloomFilter
-		if i < len(secBlooms) {
-			secBloom = secBlooms[i]
-		}
-		if secBloom == nil || secBloom.MightContainDomainOrParent(domain) {
-			if secTrie.ContainsOrParent(domain) {
-				id := "security"
-				if i < len(e.secTrieIDs) {
-					id = e.secTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	for i, adTrie := range adTries {
-		if adTrie == nil {
-			continue
-		}
-		var adBloom *BloomFilter
-		if i < len(adBlooms) {
-			adBloom = adBlooms[i]
-		}
-		if adBloom == nil || adBloom.MightContainDomainOrParent(domain) {
-			if adTrie.ContainsOrParent(domain) {
-				id := "filter_list"
-				if i < len(e.adTrieIDs) {
-					id = e.adTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	if len(matchedIDs) > 0 {
+	// 3. Filter lists (security, then ads)
+	if matchedIDs := e.filters.match(domain); len(matchedIDs) > 0 {
 		e.standaloneBlock(w, r, strings.Join(matchedIDs, ","), appName, startTime)
 		return
 	}

@@ -125,7 +125,7 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 			e.handleForward(queryInfo, appName, startTime)
 			return
 		} else if appOverride == AppRuleAllowKeepSecurity {
-			if ids := e.securityMatches(domain); len(ids) > 0 {
+			if ids := e.filters.matchSecurity(domain); len(ids) > 0 {
 				e.handleBlockedDomain(queryInfo, strings.Join(ids, ","), appName, startTime)
 				return
 			}
@@ -171,67 +171,8 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 		}
 	}
 
-	// Fast Native Go Domain blocking check — Bloom Filter pre-filter + Mmap Trie
-	//
-	// Step 1: Bloom Filter (O(1)) — if it says "definitely not blocked", skip the trie entirely.
-	// Step 2: Mmap Trie (O(L)) — confirm that the domain is actually blocked.
-	//
-	// This eliminates trie traversal for ~90%+ of clean queries.
-
-	// Snapshot tries under lock to avoid use-after-free when Stop() closes them.
-	e.mu.Lock()
-	secBlooms := e.secBlooms
-	secTries := e.secTries
-	secTrieIDs := e.secTrieIDs
-	adBlooms := e.adBlooms
-	adTries := e.adTries
-	adTrieIDs := e.adTrieIDs
-	e.mu.Unlock()
-
-	// Collect ALL matching filter IDs so every filter gets attribution in statistics
-	var matchedIDs []string
-
-	// Security domains
-	for i, secTrie := range secTries {
-		if secTrie == nil {
-			continue
-		}
-		var secBloom *BloomFilter
-		if i < len(secBlooms) {
-			secBloom = secBlooms[i]
-		}
-		if secBloom == nil || secBloom.MightContainDomainOrParent(domain) {
-			if secTrie.ContainsOrParent(domain) {
-				id := "security"
-				if i < len(secTrieIDs) {
-					id = secTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	// Ad domains
-	for i, adTrie := range adTries {
-		if adTrie == nil {
-			continue
-		}
-		var adBloom *BloomFilter
-		if i < len(adBlooms) {
-			adBloom = adBlooms[i]
-		}
-		if adBloom == nil || adBloom.MightContainDomainOrParent(domain) {
-			if adTrie.ContainsOrParent(domain) {
-				id := "filter_list"
-				if i < len(adTrieIDs) {
-					id = adTrieIDs[i]
-				}
-				matchedIDs = append(matchedIDs, id)
-			}
-		}
-	}
-
-	if len(matchedIDs) > 0 {
+	// Filter lists: each one's bloom filter rules out most clean domains before its trie is searched.
+	if matchedIDs := e.filters.match(domain); len(matchedIDs) > 0 {
 		e.handleBlockedDomain(queryInfo, strings.Join(matchedIDs, ","), appName, startTime)
 		return
 	}

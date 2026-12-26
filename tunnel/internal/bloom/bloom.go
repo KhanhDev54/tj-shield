@@ -3,11 +3,15 @@ package bloom
 import (
 	"encoding/binary"
 	"fmt"
-	"golang.org/x/sys/unix"
 	"hash/fnv"
+	"io"
 	"math"
 	"os"
 	"strings"
+
+	"golang.org/x/sys/unix"
+
+	"github.com/nqmgaming/blockads-tunnel/internal/atomicfile"
 )
 
 // Bloom Filter file format constants
@@ -97,12 +101,6 @@ func (b *BloomBuilder) MightContain(domain string) bool {
 
 // SaveToFile writes the bloom filter to a binary file.
 func (b *BloomBuilder) SaveToFile(path string) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return fmt.Errorf("failed to create bloom file: %w", err)
-	}
-	defer f.Close()
-
 	header := make([]byte, bloomHeaderSize)
 	binary.BigEndian.PutUint32(header[0:4], bloomMagic)
 	binary.BigEndian.PutUint32(header[4:8], bloomVersion)
@@ -110,11 +108,15 @@ func (b *BloomBuilder) SaveToFile(path string) error {
 	binary.BigEndian.PutUint32(header[16:20], b.hashCount)
 	// header[20:24] = padding (zeros)
 
-	if _, err := f.Write(header); err != nil {
-		return fmt.Errorf("failed to write bloom header: %w", err)
-	}
-	if _, err := f.Write(b.bits); err != nil {
-		return fmt.Errorf("failed to write bloom bits: %w", err)
+	err := atomicfile.Write(path, func(w io.Writer) error {
+		if _, err := w.Write(header); err != nil {
+			return err
+		}
+		_, err := w.Write(b.bits)
+		return err
+	})
+	if err != nil {
+		return fmt.Errorf("failed to write bloom file: %w", err)
 	}
 	return nil
 }
