@@ -15,6 +15,14 @@ const (
 	headerSize  = 16
 )
 
+// First byte of a node: what the list says about the domain that ends there.
+// Engines older than nodeAllowed read any non-zero value as blocked.
+const (
+	nodePlain   = 0
+	nodeBlocked = 1
+	nodeAllowed = 2
+)
+
 // MmapTrie represents a read-only memory-mapped DomainTrie.
 type MmapTrie struct {
 	file   *os.File
@@ -85,58 +93,52 @@ func (m *MmapTrie) Close() {
 	}
 }
 
-// ContainsOrParent checks if a domain or any of its parent domains exists in the trie.
-// It also checks for wildcard (*) matches from top to bottom.
+// ContainsOrParent reports whether the list blocks domain: the domain, a parent
+// or a matching wildcard is on it, and no exception covers the domain.
 func (m *MmapTrie) ContainsOrParent(domain string) bool {
+	blocked, allowed := m.lookup(domain)
+	return blocked && !allowed
+}
+
+// Allows reports whether an exception on the list covers domain.
+func (m *MmapTrie) Allows(domain string) bool {
+	_, allowed := m.lookup(domain)
+	return allowed
+}
+
+func (m *MmapTrie) lookup(domain string) (blocked, allowed bool) {
 	if m.buffer == nil {
-		return false
+		return false, false
 	}
-	// Split and sanitize labels
 	labels := strings.Split(domain, ".")
-	return m.matchWithWildcard(headerSize, labels, len(labels)-1)
+	return m.lookupBelow(headerSize, labels, len(labels)-1)
 }
 
-// matchWithWildcard recursively checks exact and wildcard matches.
-func (m *MmapTrie) matchWithWildcard(nodeOffset int, labels []string, index int) bool {
-	if index < 0 {
-		return false
+// lookupBelow follows the exact and the wildcard child for each label. It keeps
+// going below a blocked node, since an exception deeper down overrides it.
+func (m *MmapTrie) lookupBelow(nodeOffset int, labels []string, index int) (blocked, allowed bool) {
+	if index < 0 || nodeOffset < 0 || nodeOffset >= m.limit {
+		return false, false
 	}
-	if nodeOffset < 0 || nodeOffset >= m.limit {
-		return false
-	}
-
-	targetLabel := labels[index]
-
-	// 1. Try exact label match
-	exactOffset := m.findChildOffset(nodeOffset, targetLabel)
-	if exactOffset != -1 {
-		if m.isTerminal(exactOffset) {
-			return true
+	for _, label := range [2]string{labels[index], "*"} {
+		child := m.findChildOffset(nodeOffset, label)
+		if child == -1 {
+			continue
 		}
-		if m.matchWithWildcard(exactOffset, labels, index-1) {
-			return true
+		switch m.buffer[child] {
+		case nodePlain:
+		case nodeAllowed:
+			return false, true
+		default:
+			blocked = true
 		}
-	}
-
-	// 2. Try wildcard `*` match
-	wildcardOffset := m.findChildOffset(nodeOffset, "*")
-	if wildcardOffset != -1 {
-		if m.isTerminal(wildcardOffset) {
-			return true
+		childBlocked, childAllowed := m.lookupBelow(child, labels, index-1)
+		if childAllowed {
+			return false, true
 		}
-		if m.matchWithWildcard(wildcardOffset, labels, index-1) {
-			return true
-		}
+		blocked = blocked || childBlocked
 	}
-
-	return false
-}
-
-func (m *MmapTrie) isTerminal(nodeOffset int) bool {
-	if nodeOffset < 0 || nodeOffset >= m.limit {
-		return false
-	}
-	return m.buffer[nodeOffset] != 0
+	return blocked, false
 }
 
 func (m *MmapTrie) findChildOffset(nodeOffset int, targetLabel string) int {
@@ -147,7 +149,7 @@ func (m *MmapTrie) findChildOffset(nodeOffset int, targetLabel string) int {
 	targetBytes := []byte(targetLabel)
 	targetLen := len(targetBytes)
 
-	pos := nodeOffset + 1 // skip isTerminal byte
+	pos := nodeOffset + 1 // skip the node kind byte
 
 	// BigEndian: read uint32 (4 bytes) for child count
 	childCount := int(binary.BigEndian.Uint32(m.buffer[pos : pos+4]))

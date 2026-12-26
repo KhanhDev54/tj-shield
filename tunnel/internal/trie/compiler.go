@@ -26,6 +26,7 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 	defer f.Close()
 
 	domains := make(map[string]struct{})
+	exceptions := newExceptionSet()
 	seenCSS := make(map[string]struct{})
 	seenScriptlets := make(map[string]struct{})
 	var cssRules []string
@@ -106,16 +107,20 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 
 		// 4. Extract Domains (for DNS Trie & Bloom)
 		if strings.HasPrefix(rawLine, "@@") {
+			exceptions.addException(rawLine)
 			continue
 		}
 		d := parseDomainLine(rawLine)
 		if d != "" {
 			domains[d] = struct{}{}
+			exceptions.noteBlock(d, rawLine)
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return 0, fmt.Errorf("scan input: %w", err)
 	}
+
+	exceptions.resolve(domains)
 
 	hasModules := len(domainModules) > 0 || len(globalCSS) > 0 || len(globalBlockPaths) > 0
 	if len(domains) == 0 && len(cssRules) == 0 && len(scriptlets) == 0 && !hasModules {
@@ -125,7 +130,10 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 	// Build trie (even if 0 domains, write valid empty trie so loader succeeds)
 	root := newTrieBuilderNode()
 	for d := range domains {
-		root.insert(d)
+		root.insert(d, nodeBlocked)
+	}
+	for d := range exceptions.effective {
+		root.insert(d, nodeAllowed)
 	}
 	if err := root.saveToFile(triePath); err != nil {
 		return 0, fmt.Errorf("write trie: %w", err)
@@ -176,15 +184,15 @@ func CompileFilterList(inputPath, triePath, bloomPath string) (int, error) {
 }
 
 type trieBuilderNode struct {
-	children   map[string]*trieBuilderNode
-	isTerminal bool
+	children map[string]*trieBuilderNode
+	kind     byte
 }
 
 func newTrieBuilderNode() *trieBuilderNode {
 	return &trieBuilderNode{children: make(map[string]*trieBuilderNode)}
 }
 
-func (n *trieBuilderNode) insert(domain string) {
+func (n *trieBuilderNode) insert(domain string, kind byte) {
 	labels := strings.Split(domain, ".")
 	node := n
 	for i := len(labels) - 1; i >= 0; i-- {
@@ -196,7 +204,7 @@ func (n *trieBuilderNode) insert(domain string) {
 		}
 		node = child
 	}
-	node.isTerminal = true
+	node.kind = kind
 }
 
 func (n *trieBuilderNode) saveToFile(path string) error {
@@ -210,7 +218,7 @@ func (n *trieBuilderNode) saveToFile(path string) error {
 	var countNodes func(node *trieBuilderNode)
 	countNodes = func(node *trieBuilderNode) {
 		nodeCount++
-		if node.isTerminal {
+		if node.kind == nodeBlocked {
 			domainCount++
 		}
 		for _, child := range node.children {
@@ -256,10 +264,7 @@ func (n *trieBuilderNode) saveToFile(path string) error {
 			node := queue[0]
 			queue = queue[1:]
 
-			buf = append(buf[:0], 0)
-			if node.isTerminal {
-				buf[0] = 1
-			}
+			buf = append(buf[:0], node.kind)
 			sortedLabels := sortedKeys(node.children)
 			buf = binary.BigEndian.AppendUint32(buf, uint32(len(sortedLabels)))
 			for _, label := range sortedLabels {
