@@ -18,6 +18,11 @@ TJ Shield chặn quảng cáo, tracker và mã độc cho toàn bộ máy Androi
 
 Khi bật Chế độ Game, các game đã chọn luôn bị chặn tên miền của những SDK quảng cáo phổ biến (AdMob, AppLovin, Unity Ads, ironSource, Liftoff/Vungle, Chartboost, Mintegral, Pangle, Meta Audience Network và một số SDK khác), kể cả khi danh sách lọc đang bật không có. Luật cho phép theo app hoặc luật cho phép chung mà bạn tự đặt vẫn được ưu tiên, và khi tạm mở chặn thì các tên miền này cũng được mở. Danh sách nằm ở [`GameAdSdkDomains.kt`](app/src/main/java/app/pwhs/blockads/data/repository/GameAdSdkDomains.kt).
 
+### Luật ngoại lệ và tracker núp sau CNAME
+
+- Khi app tự biên dịch bộ lọc, luật ngoại lệ dạng `@@||tên-miền^` được giữ lại và chỉ gỡ chặn trong chính bộ lọc đó. Ngoại lệ chỉ áp dụng cho một phần trang web (đường dẫn, loại nội dung) bị bỏ qua, vì chặn bằng DNS không phân biệt được.
+- App kiểm tra cả CNAME trong câu trả lời DNS, nên tracker núp dưới tên miền phụ của trang web cũng bị chặn. Nếu một trang bị chặn nhầm, hãy thêm chính tên miền đó vào danh sách cho phép.
+
 ## Máy chủ app liên lạc
 
 Phần lớn kế thừa từ BlockAds. Các máy chủ `*.pwhs.app` do nhóm BlockAds vận hành, không thuộc TJ Shield.

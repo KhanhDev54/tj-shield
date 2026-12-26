@@ -180,6 +180,7 @@ type MitmFilter = internal/mitm.MitmFilter
 	method MitmFilter.SetAllowedUIDs(uids []int)
 	method MitmFilter.SetExtraPassthroughSuffixes(suffixes []string)
 type MmapTrie = internal/trie.MmapTrie
+	method MmapTrie.Allows(domain string) bool
 	method MmapTrie.Close()
 	method MmapTrie.ContainsOrParent(domain string) bool
 func NewBlocker() *Blocker
