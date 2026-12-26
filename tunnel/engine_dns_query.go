@@ -122,14 +122,14 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 	if e.appDomainChecker != nil && appName != "" {
 		appOverride := e.appDomainChecker.CheckAppRule(domain, appName)
 		if appOverride == 0 {
-			e.handleForward(queryInfo, appName, startTime)
+			e.handleForward(queryInfo, appName, startTime, cnameSkip)
 			return
 		} else if appOverride == AppRuleAllowKeepSecurity {
 			if ids := e.filters.matchSecurity(domain); len(ids) > 0 {
 				e.handleBlockedDomain(queryInfo, strings.Join(ids, ","), appName, startTime)
 				return
 			}
-			e.handleForward(queryInfo, appName, startTime)
+			e.handleForward(queryInfo, appName, startTime, cnameSecurity)
 			return
 		} else if appOverride == 1 {
 			e.handleBlockedDomain(queryInfo, "custom_app_rule", appName, startTime)
@@ -144,7 +144,7 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 		customOverride := e.domainChecker.HasCustomRule(domain)
 		if customOverride == 0 {
 			// Explicitly allowed by user or whitelist, skip trie checks
-			e.handleForward(queryInfo, appName, startTime)
+			e.handleForward(queryInfo, appName, startTime, cnameSkip)
 			return
 		} else if customOverride == 1 {
 			// Explicitly blocked by user custom rules
@@ -166,7 +166,7 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 			return
 		} else if policyUpper == "DIRECT" && matchedRule != "FINAL" {
 			// Explicit DIRECT rule overrides general blocklists
-			e.handleForward(queryInfo, appName, startTime)
+			e.handleForward(queryInfo, appName, startTime, cnameSkip)
 			return
 		}
 	}
@@ -185,7 +185,7 @@ func (e *Engine) handleDNSQuery(queryInfo *DNSQueryInfo) {
 	}
 
 	// Forward to upstream DNS
-	e.handleForward(queryInfo, appName, startTime)
+	e.handleForward(queryInfo, appName, startTime, cnameAll)
 }
 
 // handleSafeSearchRedirect handles a SafeSearch/YouTube redirect.
@@ -264,7 +264,7 @@ func (e *Engine) handleBlockedDomain(queryInfo *DNSQueryInfo, blockedBy, appName
 }
 
 // handleForward forwards a DNS query to upstream and writes the response.
-func (e *Engine) handleForward(queryInfo *DNSQueryInfo, appName string, startTime time.Time) {
+func (e *Engine) handleForward(queryInfo *DNSQueryInfo, appName string, startTime time.Time, check cnameCheck) {
 	// Grab resolver snapshot under lock to avoid nil dereference during shutdown
 	e.mu.Lock()
 	resolver := e.resolver
@@ -299,6 +299,11 @@ func (e *Engine) handleForward(queryInfo *DNSQueryInfo, appName string, startTim
 		return
 	}
 
+	if blockedBy := e.blockedCNAME(strings.ToLower(queryInfo.Domain), resp, check); blockedBy != "" {
+		e.handleBlockedDomain(queryInfo, blockedBy, appName, startTime)
+		return
+	}
+
 	// Detect Ruleset IP blocking (IP-CIDR / GEOIP) on resolved IPs
 	if rMatcher := e.rulesetMatcher.Load(); rMatcher != nil {
 		if blocked, matchedRule := checkDNSResponseRuleset(resp, rMatcher); blocked {
@@ -330,13 +335,13 @@ func (e *Engine) handleSplitDNSForward(queryInfo *DNSQueryInfo, appName string, 
 	e.mu.Unlock()
 
 	if router == nil || resolver == nil {
-		e.handleForward(queryInfo, appName, startTime)
+		e.handleForward(queryInfo, appName, startTime, cnameSkip)
 		return
 	}
 
 	splitDNS := resolver.SplitDNS()
 	if splitDNS == "" {
-		e.handleForward(queryInfo, appName, startTime)
+		e.handleForward(queryInfo, appName, startTime, cnameSkip)
 		return
 	}
 
@@ -344,7 +349,7 @@ func (e *Engine) handleSplitDNSForward(queryInfo *DNSQueryInfo, appName string, 
 	dnsServerIP := net.ParseIP(splitDNS)
 	if dnsServerIP == nil {
 		logf("Split-DNS: invalid DNS server IP: %s", splitDNS)
-		e.handleForward(queryInfo, appName, startTime)
+		e.handleForward(queryInfo, appName, startTime, cnameSkip)
 		return
 	}
 

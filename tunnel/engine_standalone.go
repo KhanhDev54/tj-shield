@@ -35,7 +35,7 @@ func (e *Engine) standaloneBlock(w dns.ResponseWriter, r *dns.Msg, blockedBy, ap
 	e.notifyLog(strings.TrimSuffix(r.Question[0].Name, "."), true, r.Question[0].Qtype, elapsed, appName, "", blockedBy)
 }
 
-func (e *Engine) standaloneForward(w dns.ResponseWriter, r *dns.Msg, appName string, startTime time.Time) {
+func (e *Engine) standaloneForward(w dns.ResponseWriter, r *dns.Msg, appName string, startTime time.Time, check cnameCheck) {
 	raw, err := r.Pack()
 	if err != nil {
 		dns.HandleFailed(w, r)
@@ -66,7 +66,16 @@ func (e *Engine) standaloneForward(w dns.ResponseWriter, r *dns.Msg, appName str
 		return
 	}
 
-	if isUpstreamBlocked(respRaw) {
+	upstreamBlocked := isUpstreamBlocked(respRaw)
+	if !upstreamBlocked {
+		domain := strings.ToLower(strings.TrimSuffix(r.Question[0].Name, "."))
+		if blockedBy := e.blockedCNAME(domain, respRaw, check); blockedBy != "" {
+			e.standaloneBlock(w, r, blockedBy, appName, startTime)
+			return
+		}
+	}
+
+	if upstreamBlocked {
 		e.totalQueries.Add(1)
 		e.blockedQueries.Add(1)
 		elapsed := time.Since(startTime).Milliseconds()

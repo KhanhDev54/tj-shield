@@ -107,3 +107,22 @@ func splitPaths(csv string) []string {
 	}
 	return paths
 }
+
+// matchCNAME returns the IDs of the lists that block target, a CNAME in the
+// answer for domain. Ad lists are ignored when one of them has an exception for
+// domain: such exceptions are mostly written for exactly this case.
+func (f *filterLists) matchCNAME(domain, target string) []string {
+	f.mu.RLock()
+	defer f.mu.RUnlock()
+	ids := appendMatches(nil, f.security, target)
+	adIDs := appendMatches(nil, f.ads, target)
+	if len(adIDs) == 0 {
+		return ids
+	}
+	for i := range f.ads {
+		if f.ads[i].trie.Allows(domain) {
+			return ids
+		}
+	}
+	return append(ids, adIDs...)
+}
